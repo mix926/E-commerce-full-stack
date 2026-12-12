@@ -12,6 +12,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { clearCart } from '@/actions/cart';
 import { checkTransaction } from '@/lib/payway';
+import { decrementStock } from '@/lib/stock';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,6 +103,19 @@ async function processPayment(tran_id: string) {
 
   // Only clear the cart after a confirmed successful payment
   if (newStatus === 'processing') {
+    // Atomically decrement stock — throws if stock was already exhausted
+    const orderItems = await prisma.orderItem.findMany({
+      where: { orderId: tran_id },
+      include: { product: true },
+    });
+    await decrementStock(
+      orderItems.map((i) => ({
+        productId: i.productId,
+        quantity: i.quantity,
+        name: i.product.name,
+      }))
+    );
+
     await clearCart(order.userId);
   }
 }

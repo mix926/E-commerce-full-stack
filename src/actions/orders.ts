@@ -3,6 +3,7 @@
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { clearCart, getOrCreateCart } from './cart';
+import { decrementStock } from '@/lib/stock';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -39,7 +40,6 @@ export async function placeOrder(formData: FormData) {
     0
   );
 
-  // Apply discounts
   let discount = 0;
   let shipping = subtotal > 0 ? 0 : 9.99;
 
@@ -52,6 +52,15 @@ export async function placeOrder(formData: FormData) {
   }
 
   const total = Math.max(0, subtotal - discount + shipping);
+
+  // ── Atomically decrement stock (throws if any item is out of stock) ────────
+  await decrementStock(
+    cart.items.map((item) => ({
+      productId: item.productId,
+      quantity: item.quantity,
+      name: item.product.name,
+    }))
+  );
 
   const order = await prisma.order.create({
     data: {

@@ -145,7 +145,7 @@ interface CheckoutFormProps {
   subtotal: number;
 }
 
-type PaymentMethod = 'bakong' | 'aba' | 'cod';
+type PaymentMethod = 'bakong' | 'cod';
 
 interface QRModalState {
   open: boolean;
@@ -404,50 +404,6 @@ export default function CheckoutForm({
       }
       return;
     }
-
-    // ── ABA PayWay: signed redirect to ABA hosted checkout ───────────────────
-    setLoading(true);
-    try {
-      const res = await fetch('/api/checkout/create-payment', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          address: fd.get('address'),
-          city: fd.get('city'),
-          zip: fd.get('zip'),
-          country: fd.get('country'),
-          notes: mapCoords
-            ? `${fd.get('notes') ?? ''} [GPS: ${mapCoords.lat.toFixed(6)},${mapCoords.lng.toFixed(6)}]`.trim()
-            : fd.get('notes'),
-          promoCode: appliedPromo ?? '',
-        }),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok || !data.success) {
-        throw new Error(data.error ?? 'Payment initialisation failed');
-      }
-
-      const abaForm = document.createElement('form');
-      abaForm.method = 'POST';
-      abaForm.action = data.abaEndpoint;
-      abaForm.style.display = 'none';
-
-      Object.entries(data.fields as Record<string, string>).forEach(([key, value]) => {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = key;
-        input.value = value;
-        abaForm.appendChild(input);
-      });
-
-      document.body.appendChild(abaForm);
-      abaForm.submit();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
-      setLoading(false);
-    }
   };
 
   const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
@@ -654,19 +610,13 @@ export default function CheckoutForm({
             </h2>
 
             {/* Selector Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
               {[
                 {
                   id: 'bakong',
                   label: 'Bakong KHQR',
                   sublabel: 'Scan & pay with any bank app',
                   icon: <QrCode className="w-5 h-5" />,
-                },
-                {
-                  id: 'aba',
-                  label: 'ABA PayWay',
-                  sublabel: 'Cards, ABA PAY, Alipay',
-                  icon: <CreditCard className="w-5 h-5" />,
                 },
                 {
                   id: 'cod',
@@ -723,43 +673,6 @@ export default function CheckoutForm({
               </div>
             )}
 
-            {paymentMethod === 'aba' && (
-              <div className="bg-gradient-to-br from-red-50 to-orange-50 border border-red-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center">
-                    <CreditCard className="w-4 h-4 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-gray-900">ABA PayWay</p>
-                    <p className="text-xs text-gray-500">Powered by ABA Bank Cambodia</p>
-                  </div>
-                </div>
-                <p className="text-xs text-gray-600 leading-relaxed">
-                  You will be securely redirected to ABA PayWay&apos;s hosted checkout page
-                  where you can pay with:
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {['Visa', 'Mastercard', 'ABA PAY', 'KHQR', 'Alipay', 'WeChat Pay'].map(
-                    (method) => (
-                      <span
-                        key={method}
-                        className="text-[11px] font-semibold bg-white/80 px-2.5 py-1 rounded-lg border border-red-200 text-red-700"
-                      >
-                        {method}
-                      </span>
-                    )
-                  )}
-                </div>
-                <div className="flex items-start gap-2 bg-white/60 rounded-lg p-2.5 text-xs text-gray-600 border border-red-100">
-                  <ShieldCheck className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                  <span>
-                    Your payment is processed securely by ABA Bank. We never see your card
-                    details.
-                  </span>
-                </div>
-              </div>
-            )}
-
             {paymentMethod === 'cod' && (
               <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-2">
                 <div className="flex items-center gap-2 text-emerald-800 font-bold text-sm">
@@ -805,8 +718,6 @@ export default function CheckoutForm({
                 <ShieldCheck className="w-5 h-5" />
                 {paymentMethod === 'bakong'
                   ? `Scan KHQR to Pay • $${grandTotal.toFixed(2)}`
-                  : paymentMethod === 'aba'
-                  ? `Pay with ABA PayWay • $${grandTotal.toFixed(2)}`
                   : `Place Order • $${grandTotal.toFixed(2)}`}
               </>
             )}

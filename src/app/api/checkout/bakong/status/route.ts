@@ -13,6 +13,7 @@ import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { clearCart } from '@/actions/cart';
 import { checkTransactionByMD5 } from '@/lib/bakong';
+import { decrementStock } from '@/lib/stock';
 
 export const dynamic = 'force-dynamic';
 
@@ -63,12 +64,22 @@ export async function GET(req: NextRequest) {
     const { paid, transaction } = await checkTransactionByMD5(order.bakongMd5);
 
     if (paid && transaction) {
+      // Atomically decrement stock — throws if stock was already exhausted
+      const orderItems = await prisma.orderItem.findMany({
+        where: { orderId: order.id },
+        include: { product: true },
+      });
+      await decrementStock(
+        orderItems.map((i) => ({
+          productId: i.productId,
+          quantity: i.quantity,
+          name: i.product.name,
+        }))
+      );
+
       await prisma.order.update({
         where: { id: order.id },
-        data: {
-          status: 'processing',
-          bakongHash: transaction.hash,
-        },
+        data: { status: 'processing', bakongHash: transaction.hash },
       });
 
       await clearCart(order.userId);
