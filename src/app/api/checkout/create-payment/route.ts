@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
 
     const promo = promoCode.trim().toUpperCase();
     let discount = 0;
-    let shippingFee = subtotal > 50 ? 0 : 9.99;
+    let shippingFee = subtotal > 0 ? 0 : 9.99;
 
     if (promo === 'WELCOME10') discount = subtotal * 0.1;
     else if (promo === 'SAVE20' && subtotal >= 100) discount = 20;

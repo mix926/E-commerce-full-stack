@@ -41,7 +41,7 @@ export async function placeOrder(formData: FormData) {
 
   // Apply discounts
   let discount = 0;
-  let shipping = subtotal > 50 ? 0 : 9.99;
+  let shipping = subtotal > 0 ? 0 : 9.99;
 
   if (promoCode === 'WELCOME10') {
     discount = subtotal * 0.1;

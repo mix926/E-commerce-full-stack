@@ -19,6 +19,10 @@ function SignInContent() {
 
   async function handleSubmit(formData: FormData) {
     setLoading(true); setError('');
+    // Ensure controlled state values are in FormData (React controlled inputs
+    // don't always populate FormData when used with server actions)
+    formData.set('email', email);
+    formData.set('password', password);
     try {
       await loginUser(formData);
     } catch (err: unknown) {

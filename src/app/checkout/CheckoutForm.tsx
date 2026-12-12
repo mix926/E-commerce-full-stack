@@ -17,7 +17,116 @@ import {
   X,
   Clock,
   RefreshCw,
+  MapPin,
+  Navigation,
+  ExternalLink,
 } from 'lucide-react';
+import { useLanguage } from '@/context/LanguageContext';
+
+// ── Cambodia provinces and their real official districts ─────────────────────
+const CAMBODIA_LOCATIONS: Record<string, string[]> = {
+  'ភ្នំពេញ': [
+    'ចំការមន', 'ដូនពេញ', 'ប្រាំពីរមករា', 'ទួលគោក', 'ដង្កោ',
+    'មានជ័យ', 'ឫស្សីកែវ', 'សែនសុខ', 'ពោធិ៍សែនជ័យ', 'ជ្រោយចង្វារ',
+    'ព្រែកព្នៅ', 'ច្បារអំពៅ', 'បឹងកេងកង', 'កំបូល',
+  ],
+  'បន្ទាយមានជ័យ': [
+    'មង្គលបូរី', 'ភ្នំស្រុក', 'ព្រះនេត្រព្រះ', 'អូរជ្រៅ',
+    'សិរីសោភ័ណ', 'ថ្មពួក', 'ស្វាយចេក', 'ម៉ាឡៃ', 'ប៉ោយប៉ែត',
+  ],
+  'បាត់ដំបង': [
+    'បាណន់', 'ថ្មគោល', 'បាត់ដំបង', 'បវេល', 'ឯកភ្នំ',
+    'មោងឫស្សី', 'រតនមណ្ឌល', 'សង្កែ', 'សំឡូត', 'សំពៅលូន',
+    'ភ្នំព្រឹក', 'កំរៀង', 'គាស់ក្រឡ', 'រុក្ខគិរី',
+  ],
+  'កំពង់ចាម': [
+    'បាធាយ', 'ចំការលើ', 'ជើងព្រៃ', 'កំពង់ចាម', 'កំពង់សៀម',
+    'កងមាស', 'កោះសូទិន', 'ព្រៃឈរ', 'ស្រីសន្ធរ', 'ស្ទឹងត្រង់',
+  ],
+  'កំពង់ឆ្នាំង': [
+    'បរិបូណ៌', 'ជលគិរី', 'កំពង់ឆ្នាំង', 'កំពង់លែង',
+    'កំពង់ត្រឡាច', 'រលាប្អៀរ', 'សាមគ្គីមានជ័យ', 'ទឹកផុស',
+  ],
+  'កំពង់ស្ពឺ': [
+    'បរសេដ្ឋ', 'ច្បារមន', 'គងពិសី', 'ឱរ៉ាល់', 'ភ្នំស្រួច',
+    'សំរោងទង', 'ថ្ពង', 'ឧដុង្គម៉ែជ័យ', 'សាមគ្គីមុនីជ័យ',
+  ],
+  'កំពង់ធំ': [
+    'បារាយណ៍', 'កំពង់ស្វាយ', 'ស្ទឹងសែន', 'ប្រាសាទបល្ល័ង្គ',
+    'ប្រាសាទសំបូរ', 'សណ្ដាន់', 'សន្ទុក', 'ស្ទោង', 'តាំងគោក',
+  ],
+  'កំពត': [
+    'អង្គរជ័យ', 'បន្ទាយមាស', 'ឈូក', 'ជុំគិរី', 'ដងទង់',
+    'កំពង់ត្រាច', 'ទឹកឈូ', 'កំពត', 'បូកគោ',
+  ],
+  'កណ្ដាល': [
+    'កណ្ដាលស្ទឹង', 'កៀនស្វាយ', 'ខ្សាច់កណ្ដាល', 'កោះធំ',
+    'លើកដែក', 'ល្វាឯម', 'មុខកំពូល', 'អង្គស្នួល', 'ពញាឮ',
+    'ស្អាង', 'តាខ្មៅ', 'សំពៅពូន', 'អរិយក្សត្រ',
+  ],
+  'កែប': [
+    'ដំណាក់ចង្អើរ', 'កែប',
+  ],
+  'កោះកុង': [
+    'បុទុមសាគរ', 'គិរីសាគរ', 'កោះកុង', 'ខេមរភូមិន្ទ',
+    'មណ្ឌលសីមា', 'ស្រែអំបិល', 'ថ្មបាំង',
+  ],
+  'ក្រចេះ': [
+    'ឆ្លូង', 'ក្រចេះ', 'ព្រែកប្រសព្វ', 'សំបូរ', 'ស្នួល',
+    'ចិត្របុរី', 'អូរគ្រៀងសែនជ័យ',
+  ],
+  'មណ្ឌលគីរី': [
+    'កែវសីមា', 'កោះញែក', 'អូររាំង', 'ពេជ្រាដា', 'សែនមនោរម្យ',
+  ],
+  'ឧត្តរមានជ័យ': [
+    'អន្លង់វែង', 'បន្ទាយអំពិល', 'ចុងកាល់', 'សំរោង', 'ត្រពាំងប្រាសាទ',
+  ],
+  'បៃលិន': [
+    'ប៉ៃលិន', 'សាលាក្រៅ',
+  ],
+  'ព្រះវិហារ': [
+    'ជ័យសែន', 'ឆែប', 'ជាំក្សាន្ត', 'គូលែន', 'រវៀង',
+    'សង្គមថ្មី', 'ត្បែងមានជ័យ', 'ព្រះវិហារ',
+  ],
+  'ពោធិ៍សាត់': [
+    'បាកាន', 'កណ្ដៀង', 'ក្រគរ', 'ភ្នំក្រវ៉ាញ', 'ពោធិ៍សាត់',
+    'វាលវែង', 'តាលោសែនជ័យ',
+  ],
+  'ព្រៃវែង': [
+    'បាភ្នំ', 'កំចាយមារ', 'កំពង់ត្របែក', 'កញ្ជ្រៀច', 'មេសាង',
+    'ពាមជរ', 'ពាមរក៍', 'ពារាំង', 'ព្រះស្ដេច', 'ព្រៃវែង',
+    'ពោធិ៍រៀង', 'ស៊ីធរកណ្ដាល', 'ស្វាយអន្ទរ',
+  ],
+  'រតនគីរី': [
+    'អណ្ដូងមាស', 'បានលុង', 'បរកែវ', 'កូនមុំ', 'លំផាត់',
+    'អូរជុំ', 'អូរយ៉ាដាវ', 'តាវែង', 'វើនសៃ',
+  ],
+  'សៀមរាប': [
+    'អង្គរជុំ', 'អង្គរធំ', 'បន្ទាយស្រី', 'ជីក្រែង', 'ក្រឡាញ់',
+    'ពួក', 'ប្រាសាទបាគង', 'សៀមរាប', 'សូទ្រនិគម', 'ស្រីស្នំ',
+    'ស្វាយលើ', 'វ៉ារិន', 'រុនតាឯកតេជោសែន',
+  ],
+  'ព្រះសីហនុ': [
+    'ព្រះសីហនុ', 'ព្រៃនប់', 'ស្ទឹងហាវ', 'កំពង់សីលា',
+    'កោះរ៉ុង', 'កំពង់សោម',
+  ],
+  'ស្ទឹងត្រែង': [
+    'សេសាន', 'សៀមបូក', 'សៀមប៉ាង', 'ស្ទឹងត្រែង',
+    'ថាឡាបរិវ៉ាត់', 'បុរីអូរស្វាយសែនជ័យ',
+  ],
+  'ស្វាយរៀង': [
+    'ចន្ទ្រា', 'កំពង់រោទិ៍', 'រំដួល', 'រមាសហែក',
+    'ស្វាយជ្រំ', 'ស្វាយរៀង', 'ស្វាយទាប', 'បាវិត',
+  ],
+  'តាកែវ': [
+    'អង្គរបូរី', 'បាទី', 'បូរីជលសារ', 'គិរីវង់', 'កោះអណ្ដែត',
+    'ព្រៃកប្បាស', 'សំរោង', 'ដូនកែវ', 'ត្រាំកក់', 'ទ្រាំង',
+  ],
+  'ត្បូងឃ្មុំ': [
+    'តំបែរ', 'ក្រូចឆ្មារ', 'មេមត់', 'អូររាំងឪ',
+    'ពញាក្រែក', 'សួង', 'ត្បូងឃ្មុំ',
+  ],
+};
 
 interface CartItem {
   id: string;
@@ -56,12 +165,49 @@ export default function CheckoutForm({
   subtotal,
 }: CheckoutFormProps) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bakong');
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<string | null>(null);
   const [promoError, setPromoError] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // ── Cambodia location state ────────────────────────────────────────────────
+  const [selectedProvince, setSelectedProvince] = useState('');
+  const [selectedDistrict, setSelectedDistrict] = useState('');
+  const districts = selectedProvince ? (CAMBODIA_LOCATIONS[selectedProvince] ?? []) : [];
+
+  // ── Map / geolocation state ────────────────────────────────────────────────
+  const [mapCoords, setMapCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [geoStatus, setGeoStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
+
+  // Default map center: Cambodia center
+  const mapCenter = mapCoords
+    ? `${mapCoords.lat},${mapCoords.lng}`
+    : '12.5657,104.9910';
+  const mapZoom = mapCoords ? 16 : 7;
+
+  const mapEmbedSrc = `https://maps.google.com/maps?q=${mapCenter}&z=${mapZoom}&output=embed`;
+  const mapsLink = mapCoords
+    ? `https://www.google.com/maps?q=${mapCoords.lat},${mapCoords.lng}`
+    : `https://www.google.com/maps/place/Cambodia`;
+
+  const handlePinLocation = () => {
+    if (!navigator.geolocation) {
+      setGeoStatus('error');
+      return;
+    }
+    setGeoStatus('loading');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setMapCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setGeoStatus('done');
+      },
+      () => setGeoStatus('error'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
 
   // ── Bakong QR modal state ──────────────────────────────────────────────────
   const [qr, setQr] = useState<QRModalState | null>(null);
@@ -73,7 +219,7 @@ export default function CheckoutForm({
 
   // Promo calculations
   let discount = 0;
-  let shipping = subtotal > 50 ? 0 : 9.99;
+  let shipping = subtotal > 0 ? 0 : 9.99;
 
   if (appliedPromo === 'WELCOME10') {
     discount = subtotal * 0.1;
@@ -229,7 +375,9 @@ export default function CheckoutForm({
             city: fd.get('city'),
             zip: fd.get('zip'),
             country: fd.get('country'),
-            notes: fd.get('notes'),
+            notes: mapCoords
+              ? `${fd.get('notes') ?? ''} [GPS: ${mapCoords.lat.toFixed(6)},${mapCoords.lng.toFixed(6)}]`.trim()
+              : fd.get('notes'),
             promoCode: appliedPromo ?? '',
           }),
         });
@@ -268,7 +416,9 @@ export default function CheckoutForm({
           city: fd.get('city'),
           zip: fd.get('zip'),
           country: fd.get('country'),
-          notes: fd.get('notes'),
+          notes: mapCoords
+            ? `${fd.get('notes') ?? ''} [GPS: ${mapCoords.lat.toFixed(6)},${mapCoords.lng.toFixed(6)}]`.trim()
+            : fd.get('notes'),
           promoCode: appliedPromo ?? '',
         }),
       });
@@ -312,27 +462,27 @@ export default function CheckoutForm({
           <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm">
             <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
               <Truck className="w-5 h-5 text-blue-600" />
-              1. Delivery Information
+              {t('checkout.deliveryTitle')}
             </h2>
 
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="text-xs font-semibold text-gray-700 block mb-1">
-                    Full Name *
+                    {t('checkout.fullName')}
                   </label>
                   <input
                     type="text"
                     name="fullName"
                     defaultValue={userName}
                     required
-                    placeholder="John Doe"
+                    placeholder="ឧ. សុខ ដារ៉ា"
                     className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
                   <label className="text-xs font-semibold text-gray-700 block mb-1">
-                    Email Address *
+                    {t('checkout.emailAddress')}
                   </label>
                   <input
                     type="email"
@@ -347,72 +497,143 @@ export default function CheckoutForm({
 
               <div>
                 <label className="text-xs font-semibold text-gray-700 block mb-1">
-                  Street Address *
+                  {t('checkout.streetAddress')}
                 </label>
                 <input
                   name="address"
                   type="text"
                   required
-                  placeholder="Street 2004, Sen Sok or 123 Main St"
+                  placeholder="ឧ. ផ្លូវ ២០០៤, សង្កាត់ ..."
                   className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Province + District dropdowns */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-semibold text-gray-700 block mb-1">
-                    City / Province *
-                  </label>
-                  <input
-                    name="city"
-                    type="text"
-                    required
-                    placeholder="Phnom Penh"
-                    className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-gray-700 block mb-1">
-                    Postal Code / ZIP *
-                  </label>
-                  <input
-                    name="zip"
-                    type="text"
-                    required
-                    placeholder="12000"
-                    className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-gray-700 block mb-1">
-                    Country *
+                    {t('checkout.province')}
                   </label>
                   <select
-                    name="country"
+                    name="city"
                     required
-                    defaultValue="Cambodia"
+                    value={selectedProvince}
+                    onChange={e => {
+                      setSelectedProvince(e.target.value);
+                      setSelectedDistrict('');
+                    }}
                     className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
                   >
-                    <option value="Cambodia">Cambodia</option>
-                    <option value="United States">United States</option>
-                    <option value="Thailand">Thailand</option>
-                    <option value="Singapore">Singapore</option>
-                    <option value="Australia">Australia</option>
-                    <option value="United Kingdom">United Kingdom</option>
-                    <option value="France">France</option>
-                    <option value="Japan">Japan</option>
+                    <option value="">{t('checkout.selectProvince')}</option>
+                    {Object.keys(CAMBODIA_LOCATIONS).map(province => (
+                      <option key={province} value={province}>{province}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-semibold text-gray-700 block mb-1">
+                    {t('checkout.district')}
+                  </label>
+                  <select
+                    name="zip"
+                    required
+                    value={selectedDistrict}
+                    onChange={e => setSelectedDistrict(e.target.value)}
+                    disabled={!selectedProvince}
+                    className="w-full border border-gray-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white disabled:bg-gray-50 disabled:text-gray-400"
+                  >
+                    <option value="">{t('checkout.selectDistrict')}</option>
+                    {districts.map(district => (
+                      <option key={district} value={district}>{district}</option>
+                    ))}
                   </select>
                 </div>
               </div>
 
+              {/* Hidden country field always set to Cambodia */}
+              <input type="hidden" name="country" value="Cambodia" />
+
+              {/* ── Google Maps location picker ───────────────────────── */}
+              <div className="rounded-xl border border-blue-100 bg-blue-50/50 overflow-hidden">
+                {/* Header row */}
+                <div className="flex items-center justify-between px-4 py-3 border-b border-blue-100">
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
+                    <div>
+                      <p className="text-xs font-bold text-gray-900">{t('checkout.mapTitle')}</p>
+                      <p className="text-[11px] text-gray-500">{t('checkout.mapDesc')}</p>
+                    </div>
+                  </div>
+                  <a
+                    href={mapsLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-[11px] text-blue-600 hover:text-blue-800 font-semibold shrink-0"
+                  >
+                    <ExternalLink className="w-3 h-3" />
+                    {t('checkout.openInMaps')}
+                  </a>
+                </div>
+
+                {/* Map iframe */}
+                <div className="relative w-full h-52">
+                  <iframe
+                    key={mapCenter}
+                    src={mapEmbedSrc}
+                    className="w-full h-full border-0"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    title="Delivery location map"
+                  />
+                </div>
+
+                {/* Pin button + status */}
+                <div className="px-4 py-3 flex items-center gap-3 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={handlePinLocation}
+                    disabled={geoStatus === 'loading'}
+                    className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors"
+                  >
+                    {geoStatus === 'loading' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Navigation className="w-3.5 h-3.5" />
+                    )}
+                    {geoStatus === 'loading' ? t('checkout.locating') : t('checkout.pinMyLocation')}
+                  </button>
+
+                  {geoStatus === 'done' && mapCoords && (
+                    <span className="flex items-center gap-1.5 text-xs text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      {t('checkout.locationSet')}
+                      <span className="font-mono text-[10px] text-emerald-600 ml-1">
+                        {mapCoords.lat.toFixed(5)}, {mapCoords.lng.toFixed(5)}
+                      </span>
+                    </span>
+                  )}
+
+                  {geoStatus === 'error' && (
+                    <span className="flex items-center gap-1.5 text-xs text-red-600 font-semibold">
+                      <AlertCircle className="w-3.5 h-3.5" />
+                      {t('checkout.locationError')}
+                    </span>
+                  )}
+                </div>
+
+                {geoStatus === 'idle' && (
+                  <p className="px-4 pb-3 text-[11px] text-gray-400">{t('checkout.mapHint')}</p>
+                )}
+              </div>
+
               <div>
                 <label className="text-xs font-semibold text-gray-700 block mb-1">
-                  Delivery Notes (Optional)
+                  {t('checkout.deliveryNotes')}
                 </label>
                 <input
                   name="notes"
                   type="text"
-                  placeholder="e.g. Leave at front desk or call before arrival"
+                  placeholder={t('checkout.deliveryNotesPlaceholder')}
                   className="w-full border border-gray-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>

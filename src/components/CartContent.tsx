@@ -17,7 +17,7 @@ export default function CartContent({ cart }: CartContentProps) {
   const { t } = useLanguage();
 
   const subtotal = cart.items.reduce((s, i) => s + i.product.price * i.quantity, 0);
-  const shipping = subtotal > 50 ? 0 : 9.99;
+  const shipping = subtotal > 0 ? 0 : 9.99;
   const total = subtotal + shipping;
   const progress = Math.min((subtotal / 50) * 100, 100);
 
