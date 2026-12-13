@@ -1,5 +1,5 @@
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -8,17 +8,17 @@ generator client {
 }
 
 model User {
-  id                     String   @id @default(uuid())
+  id                     String    @id @default(uuid())
   name                   String?
-  email                  String   @unique
+  email                  String    @unique
   password               String?
-  role                   String   @default("customer")
+  role                   String    @default("customer")
   password_reset_token   String?
   password_reset_expires DateTime?
-  githubId               String?  @unique
-  googleId               String?  @unique
-  createdAt              DateTime @default(now())
-  updatedAt              DateTime @updatedAt
+  githubId               String?   @unique
+  googleId               String?   @unique
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
 
   cart    Cart?
   orders  Order[]
@@ -28,14 +28,14 @@ model User {
 model Product {
   id          String   @id @default(uuid())
   name        String
-  description String   @db.Text
+  description String
   price       Float
-  image       String   @db.Text
+  image       String
   category    String
   rating      Float    @default(0.0)
   stock       Int      @default(100)
-  sizes       String?  @db.Text
-  colors      String?  @db.Text
+  sizes       String?
+  colors      String?
   featured    Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -74,7 +74,7 @@ model Order {
   userId           String
   status           String      @default("pending")
   total            Float
-  address          String      @db.Text
+  address          String
   paymentMethod    String?
   abaTransactionId String?     @unique
   bakongMd5        String?     @unique
@@ -104,7 +104,7 @@ model Review {
   userId    String
   productId String
   rating    Int
-  comment   String   @db.Text
+  comment   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -116,9 +116,9 @@ model Review {
 
 model CategoryTranslation {
   id           String   @id @default(uuid())
-  categoryName String   // Original category name (English)
-  lang         String   // Language code: 'en', 'km', etc.
-  translation  String   // Translated text
+  categoryName String
+  lang         String
+  translation  String
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
