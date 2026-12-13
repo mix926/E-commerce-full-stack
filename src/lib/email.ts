@@ -152,7 +152,7 @@ export async function sendPasswordResetEmail(email: string, resetUrl: string): P
     }
     
     await client.emails.send({
-      from: 'noreply@e-commerce-app.dev',
+      from: 'E-Shop <onboarding@resend.dev>',
       to: email,
       subject: 'Reset Your Password',
       html: htmlContent,
