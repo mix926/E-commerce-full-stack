@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { User, Package, Star, LogOut, ShoppingCart, Tag, Heart, Edit2, Lock, Settings } from 'lucide-react';
+import { User, Package, Star, LogOut, ShoppingCart, Heart, Lock, Settings, ChevronRight, Shield, Bell } from 'lucide-react';
 import { logoutUser } from '@/actions/auth';
 import { useLanguage } from '@/context/LanguageContext';
 import { useMemo } from 'react';
@@ -14,227 +14,181 @@ interface ProfileContentProps {
 
 export default function ProfileContent({ user, orderCount, reviewCount }: ProfileContentProps) {
   const { t } = useLanguage();
-  const membershipDays = useMemo(() => {
-    return Math.floor((Date.now() - new Date(user.createdAt).getTime()) / (1000 * 60 * 60 * 24));
-  }, [user.createdAt]);
+
+  const memberSince = useMemo(
+    () => new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    [user.createdAt],
+  );
+
+  const initials = (user.name || user.email).slice(0, 2).toUpperCase();
+  const displayName = user.name || user.email.split('@')[0];
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      {/* Hero Banner */}
-      <div className="relative mb-8 animate-in fade-in duration-500">
-        <div className="h-32 sm:h-48 rounded-3xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 shadow-lg" />
+    <div className="min-h-screen bg-slate-50">
+
+      {/* ── Hero ─────────────────────────────────────────────── */}
+      <div className="relative h-48 sm:h-56 bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 overflow-hidden">
+        {/* decorative circles */}
+        <div className="absolute -top-10 -right-10 w-64 h-64 rounded-full bg-white/10" />
+        <div className="absolute -bottom-16 -left-10 w-72 h-72 rounded-full bg-white/5" />
+        <div className="absolute top-6 left-1/3 w-24 h-24 rounded-full bg-white/5" />
       </div>
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Sidebar - Profile Card */}
-        <div className="lg:col-span-1">
-          <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden sticky top-6 animate-in fade-in slide-in-from-left-4 duration-500">
-            {/* Avatar */}
-            <div className="relative px-6 pt-6 pb-0 text-center">
-              <div className="-mt-24 mb-4 mx-auto">
-                <div className="w-32 h-32 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 border-4 border-white shadow-lg flex items-center justify-center mx-auto">
-                  <span className="text-5xl font-extrabold text-white">
-                    {(user.name || user.email)[0].toUpperCase()}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Profile Info */}
-            <div className="px-6 py-6 text-center border-b border-gray-100">
-              <h2 className="text-2xl font-extrabold text-gray-900 mb-1">
-                {user.name || t('profile.anonymous')}
-              </h2>
-              <p className="text-sm text-gray-500 break-all mb-3">{user.email}</p>
-              
-              <div className="inline-block px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-full">
-                <p className="text-xs font-semibold text-blue-700 flex items-center gap-1 justify-center">
-                  <Star className="w-3.5 h-3.5" />
-                  Member since {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                </p>
-              </div>
-            </div>
-
-            {/* Quick Stats */}
-            <div className="px-6 py-4 space-y-3">
-              <Link
-                href="/orders"
-                className="flex items-center justify-between p-3 rounded-lg hover:bg-blue-50 transition-colors group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-blue-50 rounded-lg group-hover:bg-blue-100 transition-colors">
-                    <Package className="w-5 h-5 text-blue-600" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs text-gray-500 font-medium">{t('profile.ordersPlaced')}</p>
-                    <p className="text-lg font-bold text-gray-900">{orderCount}</p>
-                  </div>
-                </div>
-              </Link>
-
-              <Link
-                href="/wishlist"
-                className="flex items-center justify-between p-3 rounded-lg hover:bg-rose-50 transition-colors group"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-rose-50 rounded-lg group-hover:bg-rose-100 transition-colors">
-                    <Heart className="w-5 h-5 text-rose-500" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs text-gray-500 font-medium">{t('profile.savedItems')}</p>
-                    <p className="text-lg font-bold text-gray-900">0</p>
-                  </div>
-                </div>
-              </Link>
-
-              <div className="p-3 rounded-lg bg-amber-50">
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 bg-amber-100 rounded-lg">
-                    <Star className="w-5 h-5 text-amber-600" />
-                  </div>
-                  <div className="text-left">
-                    <p className="text-xs text-gray-500 font-medium">{t('profile.reviewsWritten')}</p>
-                    <p className="text-lg font-bold text-gray-900">{reviewCount}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+      {/* ── Avatar row (overlaps hero) ───────────────────────── */}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        <div className="relative -mt-16 mb-6 flex items-end gap-5">
+          {/* Avatar */}
+          <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 border-4 border-white shadow-xl flex items-center justify-center shrink-0">
+            <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">{initials}</span>
+          </div>
+          {/* Name + meta */}
+          <div className="pb-2">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight">{displayName}</h1>
+            <p className="text-sm text-slate-500 mt-0.5">{user.email}</p>
+            <span className="inline-flex items-center gap-1 mt-2 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+              <Star className="w-3 h-3 fill-current" /> Member since {memberSince}
+            </span>
           </div>
         </div>
 
-        {/* Right Content - Account Settings */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Account Information Section */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm animate-in fade-in slide-in-from-right-4 duration-500" style={{ animationDelay: '100ms' }}>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2.5 bg-blue-100 rounded-lg">
-                <User className="w-5 h-5 text-blue-600" />
+        {/* ── Stats row ─────────────────────────────────────── */}
+        <div className="grid grid-cols-3 gap-3 mb-8">
+          {[
+            { label: 'Orders', value: orderCount, icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
+            { label: 'Wishlist', value: 0,          icon: Heart,   color: 'text-rose-500', bg: 'bg-rose-50' },
+            { label: 'Reviews', value: reviewCount, icon: Star,    color: 'text-amber-500', bg: 'bg-amber-50' },
+          ].map(({ label, value, icon: Icon, color, bg }) => (
+            <div key={label} className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm text-center">
+              <div className={`w-10 h-10 ${bg} rounded-xl flex items-center justify-center mx-auto mb-2`}>
+                <Icon className={`w-5 h-5 ${color}`} />
               </div>
-              <h3 className="text-lg font-bold text-gray-900">{t('profile.accountInfo')}</h3>
+              <p className="text-2xl font-black text-slate-900">{value}</p>
+              <p className="text-xs text-slate-500 font-medium mt-0.5">{label}</p>
             </div>
+          ))}
+        </div>
 
-            <div className="space-y-4">
-              <div className="flex items-start justify-between p-4 bg-gray-50 rounded-xl group hover:bg-gray-100 transition-colors">
-                <div>
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                    {t('profile.fullName')}
-                  </p>
-                  <p className="text-base font-semibold text-gray-900">
-                    {user.name || t('profile.notSet')}
-                  </p>
+        {/* ── Two-column content ────────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 pb-16">
+
+          {/* Left col */}
+          <div className="lg:col-span-2 space-y-4">
+
+            {/* Account info card */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+                <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
+                  <User className="w-4 h-4 text-blue-600" />
                 </div>
-                <button className="p-2 rounded-lg hover:bg-white transition-colors opacity-0 group-hover:opacity-100">
-                  <Edit2 className="w-4 h-4 text-gray-400" />
-                </button>
+                <h2 className="font-bold text-slate-900">Account Info</h2>
               </div>
-
-              <div className="flex items-start justify-between p-4 bg-gray-50 rounded-xl group hover:bg-gray-100 transition-colors">
-                <div>
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                    {t('profile.emailAddress')}
-                  </p>
-                  <p className="text-base font-semibold text-gray-900">{user.email}</p>
+              <div className="divide-y divide-slate-100">
+                <div className="px-5 py-3.5">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Full Name</p>
+                  <p className="text-sm font-semibold text-slate-900">{user.name || <span className="text-slate-400 italic">Not set</span>}</p>
                 </div>
-              </div>
-
-              <div className="flex items-start justify-between p-4 bg-gray-50 rounded-xl group hover:bg-gray-100 transition-colors">
-                <div>
-                  <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1">
-                    Member Since
-                  </p>
-                  <p className="text-base font-semibold text-gray-900">
+                <div className="px-5 py-3.5">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Email</p>
+                  <p className="text-sm font-semibold text-slate-900 break-all">{user.email}</p>
+                </div>
+                <div className="px-5 py-3.5">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Member Since</p>
+                  <p className="text-sm font-semibold text-slate-900">
                     {new Date(user.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
                   </p>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Quick Links Section */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm animate-in fade-in slide-in-from-right-4 duration-500" style={{ animationDelay: '200ms' }}>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2.5 bg-indigo-100 rounded-lg">
-                <Tag className="w-5 h-5 text-indigo-600" />
+            {/* Sign out card */}
+            <div className="bg-white rounded-2xl border border-red-100 shadow-sm overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+                <div className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center">
+                  <LogOut className="w-4 h-4 text-red-500" />
+                </div>
+                <h2 className="font-bold text-slate-900">Sign Out</h2>
               </div>
-              <h3 className="text-lg font-bold text-gray-900">{t('profile.quickLinks')}</h3>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <Link
-                href="/orders"
-                className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all group"
-              >
-                <Package className="w-5 h-5 text-gray-400 group-hover:text-blue-600 transition-colors" />
-                <span className="text-sm font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">
-                  {t('profile.viewMyOrders')}
-                </span>
-              </Link>
-
-              <Link
-                href="/products"
-                className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all group"
-              >
-                <ShoppingCart className="w-5 h-5 text-gray-400 group-hover:text-blue-600 transition-colors" />
-                <span className="text-sm font-semibold text-gray-700 group-hover:text-blue-600 transition-colors">
-                  Browse
-                </span>
-              </Link>
-
-              <Link
-                href="/wishlist"
-                className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-rose-300 hover:bg-rose-50 transition-all group"
-              >
-                <Heart className="w-5 h-5 text-gray-400 group-hover:text-rose-500 transition-colors" />
-                <span className="text-sm font-semibold text-gray-700 group-hover:text-rose-500 transition-colors">
-                  Wishlist
-                </span>
-              </Link>
-
-              <button className="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition-all group">
-                <Settings className="w-5 h-5 text-gray-400 group-hover:text-purple-600 transition-colors" />
-                <span className="text-sm font-semibold text-gray-700 group-hover:text-purple-600 transition-colors">
-                  Settings
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Security Section */}
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm animate-in fade-in slide-in-from-right-4 duration-500" style={{ animationDelay: '300ms' }}>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="p-2.5 bg-purple-100 rounded-lg">
-                <Lock className="w-5 h-5 text-purple-600" />
+              <div className="px-5 py-4">
+                <p className="text-xs text-slate-500 mb-4">You will need to sign in again to access your account.</p>
+                <form action={logoutUser}>
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition-colors active:scale-95"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    {t('profile.signOut')}
+                  </button>
+                </form>
               </div>
-              <h3 className="text-lg font-bold text-gray-900">Security</h3>
-            </div>
-
-            <div className="space-y-3">
-              <button className="w-full px-4 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors text-left font-semibold text-gray-700 flex items-center gap-2">
-                <Lock className="w-4 h-4 text-gray-400" />
-                Change Password
-              </button>
-              <button className="w-full px-4 py-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors text-left font-semibold text-gray-700 flex items-center gap-2">
-                <Settings className="w-4 h-4 text-gray-400" />
-                Two-Factor Authentication
-              </button>
             </div>
           </div>
 
-          {/* Sign Out Section */}
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-6 shadow-sm animate-in fade-in slide-in-from-right-4 duration-500" style={{ animationDelay: '400ms' }}>
-            <p className="text-sm text-red-700 mb-4">
-              Once you sign out, you&apos;ll need to sign in again with your credentials.
-            </p>
-            <form action={logoutUser}>
-              <button
-                type="submit"
-                className="flex items-center gap-2 text-sm font-bold text-white bg-red-600 hover:bg-red-700 px-6 py-3 rounded-xl transition-all active:scale-95 w-full sm:w-auto justify-center sm:justify-start"
-              >
-                <LogOut className="w-4 h-4" />
-                {t('profile.signOut')}
-              </button>
-            </form>
+          {/* Right col */}
+          <div className="lg:col-span-3 space-y-4">
+
+            {/* Quick links */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+                <div className="w-8 h-8 bg-indigo-50 rounded-lg flex items-center justify-center">
+                  <ShoppingCart className="w-4 h-4 text-indigo-600" />
+                </div>
+                <h2 className="font-bold text-slate-900">Quick Links</h2>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {[
+                  { href: '/orders',   icon: Package,      label: 'My Orders',      sub: `${orderCount} orders placed`,    color: 'text-blue-600',   bg: 'bg-blue-50' },
+                  { href: '/wishlist', icon: Heart,        label: 'My Wishlist',    sub: 'Saved items',                    color: 'text-rose-500',   bg: 'bg-rose-50' },
+                  { href: '/products', icon: ShoppingCart, label: 'Browse Products',sub: 'Shop the latest products',       color: 'text-indigo-600', bg: 'bg-indigo-50' },
+                ].map(({ href, icon: Icon, label, sub, color, bg }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition-colors group"
+                  >
+                    <div className={`w-10 h-10 ${bg} rounded-xl flex items-center justify-center shrink-0`}>
+                      <Icon className={`w-5 h-5 ${color}`} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-slate-900">{label}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{sub}</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 transition-colors shrink-0" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Security */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+              <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+                <div className="w-8 h-8 bg-violet-50 rounded-lg flex items-center justify-center">
+                  <Shield className="w-4 h-4 text-violet-600" />
+                </div>
+                <h2 className="font-bold text-slate-900">Security & Settings</h2>
+              </div>
+              <div className="divide-y divide-slate-100">
+                {[
+                  { icon: Lock,     label: 'Change Password',          sub: 'Update your password' },
+                  { icon: Bell,     label: 'Notifications',             sub: 'Manage email alerts' },
+                  { icon: Settings, label: 'Account Preferences',       sub: 'Language, theme & more' },
+                ].map(({ icon: Icon, label, sub }) => (
+                  <button
+                    key={label}
+                    className="w-full flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition-colors group text-left"
+                  >
+                    <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-slate-200 transition-colors">
+                      <Icon className="w-5 h-5 text-slate-500" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-slate-900">{label}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{sub}</p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-slate-500 transition-colors shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
           </div>
         </div>
       </div>

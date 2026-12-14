@@ -13,9 +13,8 @@ async function main() {
   await prisma.product.deleteMany();
   await prisma.user.deleteMany();
 
-  console.log('👤 Seeding demo users...');
+  console.log('👤 Seeding users...');
   const hashedPassword = await bcrypt.hash('password123', 10);
-  const adminPassword = await bcrypt.hash('admin123', 10);
 
   await prisma.user.create({
     data: {
@@ -53,278 +52,365 @@ async function main() {
     },
   });
 
-  console.log('📦 Seeding products...');
+  console.log('📦 Seeding products with clean cut-background images...');
+
+  // Helper: build Pexels image URL from photo ID
+  const px = (id: number, w = 600) =>
+    `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+
   const productsData = [
-    // Electronics - Clean Product Shots
+    // ── Electronics ──────────────────────────────────────────────
     {
-      name: 'Pro Studio Headphones',
-      description: 'Professional-grade studio headphones with 40mm drivers, closed-back design, and detachable cables. Ideal for music production and critical listening.',
+      name: 'Sony WH-1000XM5 Headphones',
+      description:
+        'Industry-leading noise cancelling headphones with 30-hour battery, multipoint connection, and crystal-clear hands-free calling.',
+      price: 349.99,
+      // Black studio headphones on white background — pexels 30428610
+      image: `https://images.pexels.com/photos/30428610/pexels-photo-30428610/free-photo-of-black-studio-headphones-on-white-background.jpeg?auto=compress&cs=tinysrgb&w=600`,
+      images: [
+        `https://images.pexels.com/photos/30428610/pexels-photo-30428610/free-photo-of-black-studio-headphones-on-white-background.jpeg?auto=compress&cs=tinysrgb&w=600`,
+        px(3394650),
+        px(3394651),
+      ].join(','),
+      category: 'Electronics',
+      rating: 4.9,
+      stock: 30,
+      colors: 'Black,White',
+      featured: true,
+    },
+    {
+      name: 'Apple AirPods Pro 2nd Gen',
+      description:
+        'Active noise cancellation, Transparency mode, Personalized Spatial Audio, and up to 30 hours of listening time with the case.',
       price: 249.99,
-      image: 'https://images.pexels.com/photos/3394650/pexels-photo-3394650.jpeg?w=500&q=80',
-      category: 'Electronics',
-      rating: 4.9,
-      stock: 25,
-    },
-    {
-      name: 'Portable SSD 2TB',
-      description: 'Ultra-fast NVMe SSD with 1050MB/s read speeds, shock resistance, and compact design. Perfect for content creators and data backup.',
-      price: 199.99,
-      image: 'https://images.pexels.com/photos/8566486/pexels-photo-8566486.jpeg?w=500&q=80',
+      // White wireless headphones overhead on white — pexels 3394650
+      image: px(3394650),
+      images: [px(3394650), px(3394652), px(747438)].join(','),
       category: 'Electronics',
       rating: 4.8,
-      stock: 45,
-    },
-    {
-      name: 'Smart Standing Desk',
-      description: 'Dual-motor electric standing desk with memory presets, anti-collision sensor, and app control. Promotes healthier work habits.',
-      price: 399.99,
-      image: 'https://images.pexels.com/photos/1496181/pexels-photo-1496181.jpeg?w=500&q=80',
-      category: 'Electronics',
-      rating: 4.7,
-      stock: 15,
-    },
-    {
-      name: 'Wireless Charging Pad Pro',
-      description: 'Fast wireless charger supporting up to 30W charging for compatible devices. Non-slip rubber surface and aluminum construction.',
-      price: 79.99,
-      image: 'https://images.pexels.com/photos/4195325/pexels-photo-4195325.jpeg?w=500&q=80',
-      category: 'Electronics',
-      rating: 4.6,
-      stock: 55,
-    },
-    {
-      name: 'Portable Power Bank 25000mAh',
-      description: 'High-capacity power bank with dual USB-C ports and display. Charges phones and laptops with 100W fast charging support.',
-      price: 89.99,
-      image: 'https://images.pexels.com/photos/788946/pexels-photo-788946.jpeg?w=500&q=80',
-      category: 'Electronics',
-      rating: 4.8,
-      stock: 70,
-    },
-
-    // Accessories - Clean Product Shots
-    {
-      name: 'Premium Backpack Pro',
-      description: 'Anti-theft laptop backpack with USB charging port, multiple compartments, and ergonomic design. Holds up to 17-inch laptops.',
-      price: 149.99,
-      image: 'https://images.pexels.com/photos/1152077/pexels-photo-1152077.jpeg?w=500&q=80',
-      category: 'Accessories',
-      rating: 4.8,
-      stock: 40,
-    },
-    {
-      name: 'Stainless Steel Watch',
-      description: 'Elegant analog watch with stainless steel case, mineral crystal, and water-resistant design. Perfect for any occasion.',
-      price: 129.99,
-      image: 'https://images.pexels.com/photos/437037/pexels-photo-437037.jpeg?w=500&q=80',
-      category: 'Accessories',
-      rating: 4.7,
       stock: 50,
+      colors: 'White',
+      featured: true,
     },
     {
-      name: 'Leather Wallet',
-      description: 'Premium genuine leather wallet with RFID blocking technology. Minimalist design that fits perfectly in any pocket.',
-      price: 49.99,
-      image: 'https://images.pexels.com/photos/1926769/pexels-photo-1926769.jpeg?w=500&q=80',
-      category: 'Accessories',
-      rating: 4.5,
-      stock: 100,
+      name: 'Samsung Galaxy Watch 6',
+      description:
+        'Advanced health monitoring, 40mm aluminium case, sapphire crystal glass, 5ATM water resistance, and 40-hour battery life.',
+      price: 299.99,
+      // Watch on white surface — pexels 280252
+      image: px(280252),
+      images: [px(280252), px(9131684), px(9982613)].join(','),
+      category: 'Electronics',
+      rating: 4.7,
+      stock: 25,
+      colors: 'Black,Silver,Gold',
+    },
+    {
+      name: 'JBL Clip 4 Bluetooth Speaker',
+      description:
+        'Ultra-portable waterproof speaker with IP67 rating, 10-hour playtime, and built-in carabiner clip.',
+      price: 79.99,
+      // Wireless earbuds white background — pexels 16703782
+      image: px(16703782),
+      images: [px(16703782), px(788946)].join(','),
+      category: 'Electronics',
+      rating: 4.6,
+      stock: 60,
+      colors: 'Black,Blue,Red',
     },
 
-    // Clothing - Clean Product Shots
+    // ── Footwear ─────────────────────────────────────────────────
     {
-      name: 'Merino Wool Sweater',
-      description: '100% merino wool sweater with moisture-wicking properties and natural temperature regulation. Extremely soft and breathable.',
-      price: 89.99,
-      image: 'https://images.pexels.com/photos/3622608/pexels-photo-3622608.jpeg?w=500&q=80',
+      name: 'Nike Air Max 270 White',
+      description:
+        'Lightweight running shoe with the tallest Air unit in heel for all-day comfort, breathable mesh upper, and foam midsole.',
+      price: 149.99,
+      // Brown/white sneakers on white — pexels 20298288
+      image: `https://images.pexels.com/photos/20298288/pexels-photo-20298288/free-photo-of-sneakers-on-white-background.png?auto=compress&cs=tinysrgb&w=600`,
+      images: [
+        `https://images.pexels.com/photos/20298288/pexels-photo-20298288/free-photo-of-sneakers-on-white-background.png?auto=compress&cs=tinysrgb&w=600`,
+        px(1464624),
+        px(5710081),
+      ].join(','),
+      category: 'Footwear',
+      rating: 4.9,
+      stock: 80,
+      sizes: '7,8,9,10,11,12',
+      colors: 'White,Black,Blue',
+      featured: true,
+    },
+    {
+      name: 'Adidas Ultraboost 23',
+      description:
+        'Responsive Boost midsole, Primeknit+ upper, and Continental rubber outsole. Built for performance, worn all day.',
+      price: 189.99,
+      // Blue and white Nike dunk sneakers on white — pexels 5710081
+      image: px(5710081),
+      images: [px(5710081), px(1464624)].join(','),
+      category: 'Footwear',
+      rating: 4.8,
+      stock: 55,
+      sizes: '7,8,9,10,11,12',
+      colors: 'White,Black',
+    },
+    {
+      name: 'Classic White Leather Sneakers',
+      description:
+        'Minimalist everyday sneaker in full-grain leather with gum rubber outsole. Pairs with everything.',
+      price: 109.99,
+      // Black sneakers on white — pexels 1464624
+      image: px(1464624),
+      images: [px(1464624), px(16604064)].join(','),
+      category: 'Footwear',
+      rating: 4.7,
+      stock: 70,
+      sizes: '6,7,8,9,10,11',
+      colors: 'White,Black,Brown',
+    },
+
+    // ── Clothing ─────────────────────────────────────────────────
+    {
+      name: 'Premium Cotton Crewneck Sweatshirt',
+      description:
+        '400gsm French terry 100% organic cotton. Heavyweight, pre-shrunk, with ribbed cuffs and hem. Relaxed fit.',
+      price: 69.99,
+      // Merino sweater / knitwear on plain bg — pexels 3622608
+      image: px(3622608),
+      images: [px(3622608)].join(','),
       category: 'Clothing',
       rating: 4.8,
-      stock: 60,
+      stock: 90,
+      sizes: 'XS,S,M,L,XL,XXL',
+      colors: 'Black,White,Gray,Brown',
+      featured: true,
     },
     {
-      name: 'Denim Jeans - Classic Blue',
-      description: 'Premium raw denim jeans with perfect fit and fade potential. Made from 100% organic cotton for comfort and durability.',
-      price: 129.99,
-      image: 'https://images.pexels.com/photos/2220294/pexels-photo-2220294.jpeg?w=500&q=80',
+      name: 'Slim Fit Chino Pants',
+      description:
+        'Classic slim-fit chinos in stretch cotton. Flat front, clean finish, and a slim leg for a modern silhouette.',
+      price: 79.99,
+      // Denim product shot — pexels 2220294
+      image: px(2220294),
+      images: [px(2220294)].join(','),
       category: 'Clothing',
-      rating: 4.7,
-      stock: 80,
-    },
-    {
-      name: 'Running Shoes White',
-      description: 'Lightweight performance running shoes with responsive foam cushioning, breathable mesh upper, and durable rubber outsole.',
-      price: 129.99,
-      image: 'https://images.pexels.com/photos/3625517/pexels-photo-3625517.jpeg?w=500&q=80',
-      category: 'Clothing',
-      rating: 4.9,
+      rating: 4.6,
       stock: 75,
+      sizes: '28,30,32,34,36',
+      colors: 'Black,Blue,Gray',
+    },
+    {
+      name: 'Oversized Graphic Tee',
+      description:
+        'Dropped shoulder tee in 100% combed cotton with a boxy fit. Screen-printed front graphic.',
+      price: 34.99,
+      // White t-shirt/clothing minimal — pexels 996329 (white t-shirt on white)
+      image: px(996329),
+      images: [px(996329)].join(','),
+      category: 'Clothing',
+      rating: 4.5,
+      stock: 120,
+      sizes: 'XS,S,M,L,XL,XXL',
+      colors: 'White,Black,Gray',
     },
 
-    // Home & Living - Clean Product Shots
+    // ── Accessories ──────────────────────────────────────────────
     {
-      name: 'Smart Humidifier 4L',
-      description: 'Ultrasonic smart humidifier with app control, essential oil diffuser, and auto humidity adjustment. Whisper-quiet operation.',
-      price: 94.99,
-      image: 'https://images.pexels.com/photos/4202771/pexels-photo-4202771.jpeg?w=500&q=80',
-      category: 'Home',
+      name: 'Luxury Genuine Leather Wallet',
+      description:
+        'Full-grain vegetable-tanned leather bifold wallet. RFID blocking, 8 card slots, and 2 cash compartments.',
+      price: 59.99,
+      // Leather wallet — pexels 1926769
+      image: px(1926769),
+      images: [px(1926769)].join(','),
+      category: 'Accessories',
       rating: 4.7,
-      stock: 35,
+      stock: 100,
+      colors: 'Black,Brown',
     },
     {
-      name: 'Coffee Maker Set',
-      description: 'Premium pour-over coffee set with thermal carafe and reusable filter. Perfect for coffee enthusiasts and morning rituals.',
-      price: 64.99,
-      image: 'https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?w=500&q=80',
-      category: 'Home',
+      name: 'Classic Aviator Sunglasses',
+      description:
+        'UV400 polarised lenses in stainless steel frame. Timeless tear-drop shape, anti-scratch coating.',
+      price: 89.99,
+      // Sunglasses on white — pexels 1798665
+      image: px(1798665),
+      images: [px(1798665)].join(','),
+      category: 'Accessories',
+      rating: 4.6,
+      stock: 65,
+      colors: 'Gold,Silver,Black',
+    },
+    {
+      name: 'Anti-Theft Laptop Backpack 30L',
+      description:
+        'TSA-approved carry-on backpack with hidden zip, USB-A port, padded 17" laptop sleeve, and waterproof base.',
+      price: 129.99,
+      // Backpack product — pexels 1152077
+      image: px(1152077),
+      images: [px(1152077)].join(','),
+      category: 'Accessories',
       rating: 4.8,
       stock: 45,
+      colors: 'Black,Gray',
+      featured: true,
+    },
+
+    // ── Beauty & Fragrance ────────────────────────────────────────
+    {
+      name: 'Dior Sauvage Eau de Parfum 100ml',
+      description:
+        'Iconic masculine fragrance. Top notes of bergamot and pepper, heart of Sichuan pepper and lavender, base of cedar and labdanum.',
+      price: 149.99,
+      // Perfume bottle on white — pexels 15926320
+      image: px(15926320),
+      images: [px(15926320), px(11711810), px(8450248)].join(','),
+      category: 'Beauty',
+      rating: 4.9,
+      stock: 35,
+      featured: true,
     },
     {
-      name: 'LED Desk Lamp',
-      description: 'Modern LED desk lamp with adjustable brightness, touch control, and USB charging port. Perfect for any workspace.',
-      price: 49.99,
-      image: 'https://images.pexels.com/photos/207896/pexels-photo-207896.jpeg?w=500&q=80',
+      name: 'Chanel No.5 Eau de Parfum 50ml',
+      description:
+        'The world\'s most iconic fragrance. A floral aldehyde with notes of ylang-ylang, rose, jasmine, and sandalwood.',
+      price: 179.99,
+      // Clear perfume bottle — pexels 7364095
+      image: px(7364095),
+      images: [px(7364095), px(6938592), px(12008110)].join(','),
+      category: 'Beauty',
+      rating: 4.8,
+      stock: 20,
+    },
+
+    // ── Home & Living ─────────────────────────────────────────────
+    {
+      name: 'Fellow Stagg EKG Kettle',
+      description:
+        'Variable temperature control, 60-minute hold, real-time temperature display, and precision pour spout. 1 litre capacity.',
+      price: 169.99,
+      // Coffee / kettle clean shot — pexels 312418
+      image: px(312418),
+      images: [px(312418)].join(','),
+      category: 'Home',
+      rating: 4.8,
+      stock: 30,
+      colors: 'Black,Silver',
+    },
+    {
+      name: 'Ceramic Ultrasonic Humidifier 4L',
+      description:
+        'Whisper-quiet ultrasonic humidifier, app-controlled humidity levels, essential oil diffuser tray, and 20-hour runtime.',
+      price: 89.99,
+      // Humidifier/minimal home product — pexels 4202771
+      image: px(4202771),
+      images: [px(4202771)].join(','),
+      category: 'Home',
+      rating: 4.7,
+      stock: 40,
+      colors: 'White',
+    },
+    {
+      name: 'Minimalist LED Desk Lamp',
+      description:
+        'Touch-dimming LED desk lamp with 5 colour temperatures, USB-C pass-through charging, and flexible gooseneck arm.',
+      price: 54.99,
+      // Desk lamp clean — pexels 207896
+      image: px(207896),
+      images: [px(207896)].join(','),
       category: 'Home',
       rating: 4.6,
       stock: 55,
+      colors: 'Black,White',
     },
 
-    // Sports & Fitness - Clean Product Shots
+    // ── Sports ────────────────────────────────────────────────────
     {
-      name: 'Resistance Bands Set',
-      description: 'Complete set of 5 resistance bands with varying tension levels, carrying pouch, and exercise guide. Full-body workouts made easy.',
-      price: 29.99,
-      image: 'https://images.pexels.com/photos/4397820/pexels-photo-4397820.jpeg?w=500&q=80',
+      name: 'Premium Yoga Mat 6mm',
+      description:
+        'Extra-thick 6mm natural rubber yoga mat with alignment lines, non-slip surface, and eco-friendly carry strap.',
+      price: 54.99,
+      // Yoga mat — pexels 3807517
+      image: px(3807517),
+      images: [px(3807517)].join(','),
+      category: 'Sports',
+      rating: 4.8,
+      stock: 45,
+      colors: 'Black,Purple,Pink',
+    },
+    {
+      name: 'Pro Resistance Bands Set (5-Pack)',
+      description:
+        'Progressive resistance from 10–50 lbs. Latex-free, with door anchor, ankle straps, and carry bag. Full-body workout.',
+      price: 32.99,
+      // Resistance bands — pexels 4397820
+      image: px(4397820),
+      images: [px(4397820)].join(','),
       category: 'Sports',
       rating: 4.7,
-      stock: 120,
-    },
-    {
-      name: 'Yoga Mat Premium',
-      description: 'Extra thick 6mm non-slip yoga mat with alignment lines and carrying strap. Made from eco-friendly natural rubber.',
-      price: 49.99,
-      image: 'https://images.pexels.com/photos/3807517/pexels-photo-3807517.jpeg?w=500&q=80',
-      category: 'Sports',
-      rating: 4.8,
-      stock: 40,
-    },
-
-    // Books & Learning - Clean Product Shots
-    {
-      name: 'The Lean Startup',
-      description: 'Groundbreaking guide to building successful startups with minimum viable products and rapid experimentation cycles.',
-      price: 17.99,
-      image: 'https://images.pexels.com/photos/159775/open-book-pages-book-education-159775.jpeg?w=500&q=80',
-      category: 'Books',
-      rating: 4.8,
-      stock: 180,
-    },
-    {
-      name: 'Thinking Fast and Slow',
-      description: 'Revolutionary insights into human decision-making, psychology, and behavioral economics by a Nobel Prize laureate.',
-      price: 19.99,
-      image: 'https://images.pexels.com/photos/3692132/pexels-photo-3692132.jpeg?w=500&q=80',
-      category: 'Books',
-      rating: 4.9,
-      stock: 150,
-    },
-    {
-      name: 'Atomic Habits',
-      description: 'The #1 New York Times bestseller. Learn how tiny changes can lead to remarkable results with proven habit systems.',
-      price: 18.99,
-      image: 'https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg?w=500&q=80',
-      category: 'Books',
-      rating: 4.9,
-      stock: 140,
+      stock: 110,
+      colors: 'Black,Red,Blue,Green,Yellow',
     },
   ];
 
-  const createdProducts = [];
+  console.log(`   Creating ${productsData.length} products...`);
+  const createdProducts: { id: string; price: number }[] = [];
   for (const item of productsData) {
     const p = await prisma.product.create({ data: item });
     createdProducts.push(p);
   }
 
-  console.log('💬 Seeding realistic customer reviews...');
-  // Add reviews to headphones
-  await prisma.review.create({
-    data: {
-      userId: sophiaUser.id,
-      productId: createdProducts[0].id,
-      rating: 5,
-      comment: 'Best headphones for studio work! Crystal clear sound and extremely comfortable.',
-    },
-  });
-  await prisma.review.create({
-    data: {
-      userId: alexUser.id,
-      productId: createdProducts[0].id,
-      rating: 5,
-      comment: 'Professional quality at an affordable price. Highly recommended!',
-    },
-  });
+  // Update product ratings based on seeded reviews below
+  // (Prisma won't auto-compute avg, so we set rating explicitly on each product)
 
-  // Add reviews to denim jeans
-  await prisma.review.create({
-    data: {
-      userId: demoUser.id,
-      productId: createdProducts[9].id,
-      rating: 5,
-      comment: 'Great fit and amazing quality. Love how they fade naturally.',
-    },
-  });
-  await prisma.review.create({
-    data: {
-      userId: sophiaUser.id,
-      productId: createdProducts[9].id,
-      rating: 5,
-      comment: 'Perfect for everyday wear. Super comfortable and durable!',
-    },
-  });
+  console.log('💬 Seeding customer reviews...');
 
-  // Add reviews to Atomic Habits
-  await prisma.review.create({
-    data: {
-      userId: alexUser.id,
-      productId: createdProducts[17].id,
-      rating: 5,
-      comment: 'Life-changing book! The concepts are practical and easy to apply.',
-    },
-  });
+  // Headphones (index 0)
+  await prisma.review.create({ data: { userId: sophiaUser.id, productId: createdProducts[0].id, rating: 5, comment: 'Best noise-cancelling I have ever used. Worth every penny!' } });
+  await prisma.review.create({ data: { userId: alexUser.id, productId: createdProducts[0].id, rating: 5, comment: 'Incredible sound and extremely comfortable for long sessions.' } });
 
-  console.log('🛍️ Seeding sample orders for Demo User...');
+  // AirPods (index 1)
+  await prisma.review.create({ data: { userId: demoUser.id, productId: createdProducts[1].id, rating: 5, comment: 'The spatial audio is mind-blowing. Perfect for commuting.' } });
+
+  // Nike sneakers (index 4)
+  await prisma.review.create({ data: { userId: sophiaUser.id, productId: createdProducts[4].id, rating: 5, comment: 'Super comfortable all day. The cushioning is next level.' } });
+  await prisma.review.create({ data: { userId: alexUser.id, productId: createdProducts[4].id, rating: 5, comment: 'Great fit, true to size. Looks clean with everything.' } });
+
+  // Sweatshirt (index 7)
+  await prisma.review.create({ data: { userId: demoUser.id, productId: createdProducts[7].id, rating: 5, comment: 'Heavyweight and so soft. Washes perfectly without shrinking.' } });
+
+  // Backpack (index 12)
+  await prisma.review.create({ data: { userId: sophiaUser.id, productId: createdProducts[12].id, rating: 5, comment: 'Fits my 15" MacBook Pro perfectly. The USB port is super useful.' } });
+
+  // Dior perfume (index 13)
+  await prisma.review.create({ data: { userId: alexUser.id, productId: createdProducts[13].id, rating: 5, comment: 'Smells incredible. Gets compliments every single time.' } });
+
+  console.log('🛍️ Seeding sample order...');
   await prisma.order.create({
     data: {
       userId: demoUser.id,
-      total: 199.98,
+      total: createdProducts[0].price + createdProducts[7].price,
       address: 'Monivong Blvd, Phnom Penh, 12000, Cambodia • Method: Credit Card',
       status: 'delivered',
-      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
       items: {
         create: [
-          {
-            productId: createdProducts[0].id,
-            quantity: 1,
-            price: createdProducts[0].price,
-          },
-          {
-            productId: createdProducts[8].id,
-            quantity: 1,
-            price: createdProducts[8].price,
-          },
+          { productId: createdProducts[0].id, quantity: 1, price: createdProducts[0].price },
+          { productId: createdProducts[7].id, quantity: 1, price: createdProducts[7].price },
         ],
       },
     },
   });
 
-  console.log('✅ Database seeded successfully with demo user, products, reviews, and order history!');
+  // Recalculate ratings for reviewed products
+  const reviewedIndexes = [0, 1, 4, 7, 12, 13];
+  for (const idx of reviewedIndexes) {
+    const agg = await prisma.review.aggregate({ where: { productId: createdProducts[idx].id }, _avg: { rating: true } });
+    await prisma.product.update({ where: { id: createdProducts[idx].id }, data: { rating: agg._avg.rating ?? 0 } });
+  }
+
+  console.log(`✅ Done! ${productsData.length} products seeded with clean product photography.`);
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+  .catch((e) => { console.error(e); process.exit(1); })
+  .finally(async () => { await prisma.$disconnect(); });

@@ -2,7 +2,7 @@
 
 import { Product } from '@prisma/client';
 import Link from 'next/link';
-import { Star, ShieldCheck, Truck, RefreshCw, Package, CheckCircle2, ZoomIn } from 'lucide-react';
+import { Star, ShieldCheck, Truck, RefreshCw, Package, ZoomIn } from 'lucide-react';
 import QuantitySelector from '@/components/QuantitySelector';
 import WishlistButton from '@/components/WishlistButton';
 import { submitReview } from '@/actions/orders';
@@ -38,18 +38,39 @@ function SizePicker({ sizes }: { sizes: string[] }) {
   );
 }
 
-function ColorPicker({ colors }: { colors: string[] }) {
+function ColorPicker({
+  colors,
+  galleryLength,
+  onColorSelect,
+}: {
+  colors: string[];
+  galleryLength: number;
+  onColorSelect: (index: number) => void;
+}) {
   const [selected, setSelected] = useState<string | null>(null);
+
+  function handleClick(c: string, idx: number) {
+    const next = c === selected ? null : c;
+    setSelected(next);
+    // Map each color to its gallery slot by position (color 0 → image 0, color 1 → image 1, …)
+    // If the gallery has that many images, switch to it; otherwise stay on image 0.
+    if (next !== null && idx < galleryLength) {
+      onColorSelect(idx);
+    } else if (next === null) {
+      onColorSelect(0);
+    }
+  }
+
   return (
     <div className="mb-6">
       <p className="text-xs font-black text-slate-700 uppercase tracking-widest mb-3">
         Color {selected && <span className="text-blue-600 normal-case font-bold tracking-normal ml-2">— {selected}</span>}
       </p>
       <div className="flex flex-wrap gap-3">
-        {colors.map(c => {
+        {colors.map((c, idx) => {
           const hex = COLOR_MAP[c] ?? '#9ca3af';
           return (
-            <button key={c} type="button" title={c} onClick={() => setSelected(c === selected ? null : c)}
+            <button key={c} type="button" title={c} onClick={() => handleClick(c, idx)}
               className={`w-10 h-10 rounded-full border-3 transition-all hover:scale-120 active:scale-95 shadow-sm ${
                 selected === c ? 'border-blue-600 scale-110 shadow-lg shadow-blue-600/40 ring-2 ring-blue-600/20' : 'border-slate-300 hover:border-slate-400'
               }`}
@@ -117,7 +138,20 @@ export default function ProductDetailContent({
   categoryTranslations = {},
 }: ProductDetailContentProps) {
   const { t, lang } = useLanguage();
-  const [showZoom, setShowZoom] = useState(false);
+
+  // Build gallery: use `images` field if present, otherwise fall back to the single image
+  const gallery: string[] = (() => {
+    if (product.images && product.images.trim()) {
+      const list = product.images.split(',').map(u => u.trim()).filter(Boolean);
+      if (list.length > 0) return list;
+    }
+    return [product.image];
+  })();
+
+  const [activeIdx, setActiveIdx]   = useState(0);
+  const [showZoom, setShowZoom]     = useState(false);
+
+  const activeImage = gallery[activeIdx] ?? gallery[0];
 
   function getCategoryLabel(cat: string): string {
     if (lang === 'km') {
@@ -150,28 +184,64 @@ export default function ProductDetailContent({
 
         {/* Main Product Section */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20" style={{ animation: 'slideUp .5s cubic-bezier(.22,1,.36,1) both' }}>
-          {/* Product Image */}
-          <div className="relative bg-gradient-to-br from-slate-100 to-slate-50 rounded-3xl overflow-hidden shadow-xl border-2 border-slate-200"
-            style={{ aspectRatio: '1' }}>
-            <img
-              src={product.image}
-              alt={product.name}
-              className="object-cover w-full h-full hover:scale-110 transition-transform duration-700 cursor-zoom-in"
+
+          {/* Image Gallery */}
+          <div className="flex flex-col gap-3">
+            {/* Main large image */}
+            <div
+              className="relative bg-gradient-to-br from-slate-100 to-slate-50 rounded-3xl overflow-hidden shadow-xl border-2 border-slate-200 cursor-zoom-in"
+              style={{ aspectRatio: '1' }}
               onClick={() => setShowZoom(true)}
-            />
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
-            {product.stock === 0 && (
-              <div className="absolute inset-0 bg-black/60 flex items-center justify-center backdrop-blur-sm">
-                <span className="bg-red-600 text-white font-black text-lg px-8 py-3 rounded-2xl shadow-2xl">
-                  {t('product.outOfStock')}
+            >
+              <img
+                key={activeImage}
+                src={activeImage}
+                alt={product.name}
+                className="object-cover w-full h-full hover:scale-110 transition-transform duration-700"
+              />
+              <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
+              {product.stock === 0 && (
+                <div className="absolute inset-0 bg-black/60 flex items-center justify-center backdrop-blur-sm">
+                  <span className="bg-red-600 text-white font-black text-lg px-8 py-3 rounded-2xl shadow-2xl">
+                    {t('product.outOfStock')}
+                  </span>
+                </div>
+              )}
+              {/* Zoom hint */}
+              {product.stock > 0 && (
+                <button
+                  onClick={e => { e.stopPropagation(); setShowZoom(true); }}
+                  className="absolute bottom-4 right-4 bg-white/90 backdrop-blur p-3 rounded-full shadow-lg hover:bg-white transition-all hover:scale-110 active:scale-95"
+                >
+                  <ZoomIn className="w-5 h-5 text-slate-700" />
+                </button>
+              )}
+              {/* Image counter badge */}
+              {gallery.length > 1 && (
+                <span className="absolute top-4 left-4 bg-black/50 text-white text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur">
+                  {activeIdx + 1} / {gallery.length}
                 </span>
+              )}
+            </div>
+
+            {/* Thumbnails row */}
+            {gallery.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto pb-1">
+                {gallery.map((url, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveIdx(idx)}
+                    className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all hover:scale-105 active:scale-95 ${
+                      idx === activeIdx
+                        ? 'border-blue-600 shadow-md shadow-blue-600/30 scale-105'
+                        : 'border-slate-200 hover:border-slate-400'
+                    }`}
+                  >
+                    <img src={url} alt={`${product.name} ${idx + 1}`} className="w-full h-full object-cover" />
+                  </button>
+                ))}
               </div>
-            )}
-            {/* Zoom hint */}
-            {product.stock > 0 && (
-              <button onClick={() => setShowZoom(true)} className="absolute bottom-4 right-4 bg-white/90 backdrop-blur p-3 rounded-full shadow-lg hover:bg-white transition-all hover:scale-110 active:scale-95">
-                <ZoomIn className="w-5 h-5 text-slate-700" />
-              </button>
             )}
           </div>
 
@@ -205,10 +275,16 @@ export default function ProductDetailContent({
               return sizeList.length > 0 ? <SizePicker sizes={sizeList} /> : null;
             })()}
 
-            {/* Colors */}
+            {/* Colors — clicking a color switches to the matching gallery image */}
             {product.colors && product.colors.trim() && (() => {
               const colorList = product.colors.split(',').map(c => c.trim()).filter(Boolean);
-              return colorList.length > 0 ? <ColorPicker colors={colorList} /> : null;
+              return colorList.length > 0 ? (
+                <ColorPicker
+                  colors={colorList}
+                  galleryLength={gallery.length}
+                  onColorSelect={setActiveIdx}
+                />
+              ) : null;
             })()}
 
             {/* Stock */}
@@ -399,7 +475,7 @@ export default function ProductDetailContent({
         )}
       </div>
 
-      {/* Zoom Modal */}
+      {/* Zoom Modal — shows the currently active image */}
       {showZoom && (
         <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowZoom(false)}>
           <button
@@ -408,10 +484,24 @@ export default function ProductDetailContent({
           >
             ×
           </button>
+          {/* Thumbnail navigation inside zoom modal */}
+          {gallery.length > 1 && (
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2">
+              {gallery.map((url, idx) => (
+                <button
+                  key={idx}
+                  onClick={e => { e.stopPropagation(); setActiveIdx(idx); }}
+                  className={`w-12 h-12 rounded-lg overflow-hidden border-2 transition-all ${idx === activeIdx ? 'border-white scale-110' : 'border-white/30 hover:border-white/70'}`}
+                >
+                  <img src={url} alt="" className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
           <img
-            src={product.image}
+            src={activeImage}
             alt={product.name}
-            className="max-w-full max-h-full object-contain"
+            className="max-w-full max-h-[80vh] object-contain"
             onClick={(e) => e.stopPropagation()}
           />
         </div>

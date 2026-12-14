@@ -145,6 +145,7 @@ export async function createProduct(formData: FormData) {
   const stock       = parseInt(formData.get('stock') as string, 10);
   const sizes       = (formData.get('sizes') as string | null)?.trim() || null;
   const colors      = (formData.get('colors') as string | null)?.trim() || null;
+  const images      = (formData.get('images') as string | null)?.trim() || null;
   const featured    = formData.get('featured') === 'true';
   const categoryKm  = (formData.get('categoryKm') as string | null)?.trim() || undefined;
 
@@ -152,7 +153,7 @@ export async function createProduct(formData: FormData) {
   await autoTranslateCategory(category, categoryKm);
 
   await prisma.product.create({
-    data: { name, description, price, image, category, stock, sizes, colors, featured },
+    data: { name, description, price, image, category, stock, sizes, colors, images, featured },
   });
 
   revalidatePath('/admin/products');
@@ -169,6 +170,7 @@ export async function updateProduct(id: string, formData: FormData) {
   const stock       = parseInt(formData.get('stock') as string, 10);
   const sizes       = (formData.get('sizes') as string | null)?.trim() || null;
   const colors      = (formData.get('colors') as string | null)?.trim() || null;
+  const images      = (formData.get('images') as string | null)?.trim() || null;
   const featured    = formData.get('featured') === 'true';
   const categoryKm  = (formData.get('categoryKm') as string | null)?.trim() || undefined;
 
@@ -177,7 +179,7 @@ export async function updateProduct(id: string, formData: FormData) {
 
   await prisma.product.update({
     where: { id },
-    data: { name, description, price, image, category, stock, sizes, colors, featured },
+    data: { name, description, price, image, category, stock, sizes, colors, images, featured },
   });
 
   revalidatePath('/admin/products');

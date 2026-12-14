@@ -1,6 +1,7 @@
 'use client';
 
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, X } from 'lucide-react';
 
 interface ConfirmDialogProps {
@@ -22,8 +23,47 @@ export default function ConfirmDialog({
   onConfirm,
   children,
 }: ConfirmDialogProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen]       = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [mounted, setMounted]     = useState(false);
+
+  // Wait for client mount so createPortal has access to document.body
+  useEffect(() => { setMounted(true); }, []);
+
+  // Freeze page scroll while open, restore exact position on close
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const scrollY = window.scrollY;
+    const body    = document.body;
+
+    body.style.position = 'fixed';
+    body.style.top      = `-${scrollY}px`;
+    body.style.left     = '0';
+    body.style.right    = '0';
+    body.style.overflow = 'hidden';
+
+    return () => {
+      body.style.position = '';
+      body.style.top      = '';
+      body.style.left     = '';
+      body.style.right    = '';
+      body.style.overflow = '';
+      window.scrollTo(0, scrollY);
+    };
+  }, [isOpen]);
+
+  // Escape key closes
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !isLoading) close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, isLoading]);
+
+  const close = useCallback(() => setIsOpen(false), []);
 
   const handleConfirm = async () => {
     setIsLoading(true);
@@ -35,54 +75,107 @@ export default function ConfirmDialog({
     }
   };
 
-  return (
-    <>
-      {children(() => setIsOpen(true))}
-
-      {isOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6">
+  const modal = isOpen && mounted
+    ? createPortal(
+        // Overlay — rendered on document.body, never clipped by any parent
+        <div
+          style={{
+            position:        'fixed',
+            inset:           0,
+            zIndex:          99999,
+            display:         'flex',
+            alignItems:      'center',
+            justifyContent:  'center',
+            padding:         '1rem',
+            backgroundColor: 'rgba(0,0,0,0.6)',
+            backdropFilter:  'blur(3px)',
+          }}
+          onClick={() => !isLoading && close()}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="cdlg-title"
+            aria-describedby="cdlg-desc"
+            style={{
+              background:   '#fff',
+              borderRadius: '1rem',
+              boxShadow:    '0 25px 60px rgba(0,0,0,0.25)',
+              width:        '100%',
+              maxWidth:     '400px',
+            }}
+            onClick={e => e.stopPropagation()}
+          >
             {/* Header */}
-            <div className="flex items-start gap-4 mb-4">
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem', padding: '1.5rem 1.5rem 1rem' }}>
               {isDangerous && (
-                <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
-                  <AlertCircle className="w-5 h-5 text-red-600" />
+                <div style={{
+                  width: '2.5rem', height: '2.5rem', borderRadius: '50%',
+                  background: '#fee2e2', display: 'flex', alignItems: 'center',
+                  justifyContent: 'center', flexShrink: 0,
+                }}>
+                  <AlertCircle style={{ width: '1.25rem', height: '1.25rem', color: '#dc2626' }} />
                 </div>
               )}
-              <div className="flex-1">
-                <h2 className="text-lg font-bold text-gray-900">{title}</h2>
-                <p className="text-sm text-gray-600 mt-1">{description}</p>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <h2 id="cdlg-title" style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700, color: '#111827' }}>
+                  {title}
+                </h2>
+                <p id="cdlg-desc" style={{ margin: '0.35rem 0 0', fontSize: '0.875rem', color: '#6b7280', lineHeight: 1.5 }}>
+                  {description}
+                </p>
               </div>
               <button
-                onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                onClick={() => !isLoading && close()}
+                disabled={isLoading}
+                aria-label="Close"
+                style={{
+                  background: 'none', border: 'none', cursor: 'pointer',
+                  color: '#9ca3af', flexShrink: 0, padding: '2px',
+                  opacity: isLoading ? 0.4 : 1,
+                }}
               >
-                <X className="w-5 h-5" />
+                <X style={{ width: '1.25rem', height: '1.25rem' }} />
               </button>
             </div>
 
             {/* Footer */}
-            <div className="flex gap-3 justify-end">
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', padding: '0 1.5rem 1.5rem' }}>
               <button
-                onClick={() => setIsOpen(false)}
+                onClick={close}
                 disabled={isLoading}
-                className="px-4 py-2 rounded-lg text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors disabled:opacity-50"
+                style={{
+                  padding: '0.5rem 1rem', borderRadius: '0.75rem', border: 'none',
+                  background: '#f3f4f6', color: '#374151', fontSize: '0.875rem',
+                  fontWeight: 600, cursor: 'pointer', opacity: isLoading ? 0.5 : 1,
+                }}
               >
                 {cancelText}
               </button>
               <button
                 onClick={handleConfirm}
                 disabled={isLoading}
-                className={`px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors disabled:opacity-50 ${
-                  isDangerous ? 'bg-red-600 hover:bg-red-700' : 'bg-blue-600 hover:bg-blue-700'
-                }`}
+                style={{
+                  padding: '0.5rem 1rem', borderRadius: '0.75rem', border: 'none',
+                  background: isDangerous ? '#dc2626' : '#2563eb',
+                  color: '#fff', fontSize: '0.875rem', fontWeight: 600,
+                  cursor: isLoading ? 'not-allowed' : 'pointer',
+                  opacity: isLoading ? 0.7 : 1,
+                }}
               >
-                {isLoading ? 'Loading...' : confirmText}
+                {isLoading ? 'Deleting…' : confirmText}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body,
+      )
+    : null;
+
+  return (
+    <>
+      {children(() => setIsOpen(true))}
+      {modal}
     </>
   );
 }

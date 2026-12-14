@@ -4,7 +4,7 @@ import { useTransition, useState } from 'react';
 import { updateProduct } from '@/actions/admin';
 import type { Product } from '@prisma/client';
 import { extractPinterestImage } from '@/actions/image';
-import { PlusCircle, Tag, Ruler, Palette, Star, Loader2, Globe } from 'lucide-react';
+import { PlusCircle, Tag, Ruler, Palette, Star, Loader2, Globe, Images, X } from 'lucide-react';
 
 const PRESET_SIZES  = ['XS', 'S', 'M', 'L', 'XL', 'XXL', '6', '7', '8', '9', '10', '11', '12'];
 const PRESET_COLORS = [
@@ -19,6 +19,8 @@ const PRESET_COLORS = [
   { name: 'Gray',   hex: '#9ca3af' },
   { name: 'Brown',  hex: '#92400e' },
 ];
+
+const MAX_IMAGES = 6;
 
 interface EditProductFormProps { product: Product; categories: string[]; }
 
@@ -39,31 +41,67 @@ export default function EditProductForm({ product, categories }: EditProductForm
   );
   const [featured, setFeatured] = useState(product.featured ?? false);
 
+  // Parse existing images field — first URL is the main image, the rest are extras
+  const existingImages: string[] = product.images
+    ? product.images.split(',').map(u => u.trim()).filter(Boolean)
+    : [];
+  // Skip index 0 since that maps to the main image field; show extras from index 1 onward
+  const initialExtras = existingImages.length > 1 ? existingImages.slice(1) : [''];
+  const [extraImages, setExtraImages]   = useState<string[]>(initialExtras);
+  const [extraLoading, setExtraLoading] = useState<boolean[]>(initialExtras.map(() => false));
+
   const toggleSize  = (s: string) => setSelectedSizes(p  => p.includes(s) ? p.filter(x => x !== s) : [...p, s]);
   const toggleColor = (c: string) => setSelectedColors(p => p.includes(c) ? p.filter(x => x !== c) : [...p, c]);
 
   async function handleImageUrlChange(value: string) {
     setImageUrl(value);
-    
-    // Auto-extract image from Pinterest links
     if (value.includes('pinterest.com')) {
       setIsLoadingImage(true);
       try {
         const extracted = await extractPinterestImage(value);
         setImageUrl(extracted);
-      } catch (error) {
-        console.error('Failed to extract image:', error);
-        // Keep the original URL if extraction fails
-      } finally {
+      } catch { /* keep original */ } finally {
         setIsLoadingImage(false);
       }
     }
   }
 
+  async function handleExtraImageChange(index: number, value: string) {
+    const updated = [...extraImages];
+    updated[index] = value;
+    setExtraImages(updated);
+
+    if (value.includes('pinterest.com')) {
+      const loadingUpdated = [...extraLoading];
+      loadingUpdated[index] = true;
+      setExtraLoading(loadingUpdated);
+      try {
+        const extracted = await extractPinterestImage(value);
+        const next = [...extraImages];
+        next[index] = extracted;
+        setExtraImages(next);
+      } catch { /* keep original */ } finally {
+        const loadingNext = [...extraLoading];
+        loadingNext[index] = false;
+        setExtraLoading(loadingNext);
+      }
+    }
+  }
+
+  function addImageSlot() {
+    if (extraImages.length < MAX_IMAGES - 1) {
+      setExtraImages(p => [...p, '']);
+      setExtraLoading(p => [...p, false]);
+    }
+  }
+
+  function removeImageSlot(index: number) {
+    setExtraImages(p => p.filter((_, i) => i !== index));
+    setExtraLoading(p => p.filter((_, i) => i !== index));
+  }
+
   async function handleCustomCategoryChange(value: string) {
     setCustomCategory(value);
-
-    // Auto-translate category name to Khmer
     if (value.trim().length > 2) {
       setTranslatingCategory(true);
       try {
@@ -72,14 +110,11 @@ export default function EditProductForm({ product, categories }: EditProductForm
           method: 'GET',
           headers: { 'User-Agent': 'Mozilla/5.0' },
         });
-
         const data = (await response.json()) as { responseData?: { translatedText?: string }; responseStatus?: number };
         if (data.responseStatus === 200 && data.responseData?.translatedText) {
           setCategoryTranslation(data.responseData.translatedText);
         }
-      } catch (error) {
-        console.error('Translation error:', error);
-      } finally {
+      } catch { /* ignore */ } finally {
         setTranslatingCategory(false);
       }
     } else {
@@ -98,6 +133,11 @@ export default function EditProductForm({ product, categories }: EditProductForm
     formData.set('sizes',    selectedSizes.join(','));
     formData.set('colors',   selectedColors.join(','));
     formData.set('featured', String(featured));
+
+    // Collect all gallery images, filter empty
+    const allImages = [imageUrl, ...extraImages].filter(u => u.trim());
+    formData.set('images', allImages.join(','));
+
     startTransition(async () => { await updateProduct.bind(null, product.id)(formData); });
   }
 
@@ -128,11 +168,14 @@ export default function EditProductForm({ product, categories }: EditProductForm
         </div>
       </div>
 
+      {/* Main Image */}
       <div>
-        <label className={label}>Image URL</label>
+        <label className={label}>Main Image URL <span className="text-gray-400 font-normal">(Image 1 of {MAX_IMAGES})</span></label>
         <div className="flex gap-2">
-          <input name="image" type="text" required className={input} value={imageUrl} onChange={e => handleImageUrlChange(e.target.value)} disabled={isLoadingImage} placeholder="https://… or paste Pinterest link" />
-          {isLoadingImage && <Loader2 className="w-5 h-5 animate-spin text-indigo-500 mt-2.5" />}
+          <input name="image" type="text" required className={input} value={imageUrl}
+            onChange={e => handleImageUrlChange(e.target.value)} disabled={isLoadingImage}
+            placeholder="https://… or paste Pinterest link" />
+          {isLoadingImage && <Loader2 className="w-5 h-5 animate-spin text-indigo-500 mt-2.5 flex-shrink-0" />}
         </div>
         {imageUrl && (
           <div className="mt-2 w-24 h-24 rounded-xl overflow-hidden border border-gray-200 bg-gray-50">
@@ -140,6 +183,58 @@ export default function EditProductForm({ product, categories }: EditProductForm
           </div>
         )}
         <p className="text-xs text-gray-400 mt-1">💡 Tip: Paste Pinterest links directly&mdash;we&apos;ll extract the image for you!</p>
+      </div>
+
+      {/* Extra Gallery Images */}
+      <div>
+        <label className={`${label} flex items-center gap-1.5`}>
+          <Images className="w-4 h-4 text-indigo-500" />
+          Gallery Images <span className="text-gray-400 font-normal">(optional, up to {MAX_IMAGES - 1} more)</span>
+        </label>
+        <div className="space-y-3">
+          {extraImages.map((url, idx) => (
+            <div key={idx} className="flex gap-2 items-start">
+              <div className="flex-1">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder={`Image ${idx + 2} URL or Pinterest link`}
+                    value={url}
+                    onChange={e => handleExtraImageChange(idx, e.target.value)}
+                    disabled={extraLoading[idx]}
+                    className={input}
+                  />
+                  {extraLoading[idx] && <Loader2 className="w-5 h-5 animate-spin text-indigo-500 mt-2.5 flex-shrink-0" />}
+                </div>
+                {url && (
+                  <div className="mt-1.5 w-16 h-16 rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
+                    <img src={url} alt={`gallery ${idx + 2}`} className="w-full h-full object-cover" />
+                  </div>
+                )}
+              </div>
+              <button type="button" onClick={() => removeImageSlot(idx)}
+                className="mt-2 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors flex-shrink-0">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          ))}
+        </div>
+        {extraImages.length < MAX_IMAGES - 1 && (
+          <button type="button" onClick={addImageSlot}
+            className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+            <PlusCircle className="w-3.5 h-3.5" /> Add another image
+          </button>
+        )}
+        {/* Gallery preview strip */}
+        {([imageUrl, ...extraImages].filter(u => u.trim()).length > 1) && (
+          <div className="mt-3 flex gap-2 flex-wrap">
+            {[imageUrl, ...extraImages].filter(u => u.trim()).map((u, i) => (
+              <div key={i} className={`w-14 h-14 rounded-lg overflow-hidden border-2 ${i === 0 ? 'border-indigo-500' : 'border-gray-200'} bg-gray-50`}>
+                <img src={u} alt={`img ${i + 1}`} className="w-full h-full object-cover" />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Category */}
@@ -172,8 +267,7 @@ export default function EditProductForm({ product, categories }: EditProductForm
             <input type="text" value={customCategory} onChange={e => handleCustomCategoryChange(e.target.value)}
               placeholder="e.g. Furniture" required className={input} autoFocus />
             <p className="text-xs text-gray-400">New category appears in the navbar automatically.</p>
-            
-            {/* Auto-translation preview */}
+
             {customCategory.trim().length > 2 && (
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <div className="flex items-center gap-2 mb-2">
