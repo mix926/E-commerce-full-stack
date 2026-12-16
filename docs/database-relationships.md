@@ -377,6 +377,30 @@ erDiagram
 | `Order` | `OrderItem` | 1-to-many | `OrderItem.orderId` | Cascade |
 | `Product` | `OrderItem` | 1-to-many | `OrderItem.productId` | Cascade |
 | `Product` | `Review` | 1-to-many | `Review.productId` | Cascade |
+| `User` | `ContactMessage` | 0..1-to-many (optional) | `ContactMessage.userId` | Set Null |
+
+---
+
+## ContactMessage
+
+Stores every submission from the storefront contact form (`/contact`). Rows are
+created for signed-in users **and** anonymous visitors — `userId` is nullable,
+so guest messages keep the supplied `name`/`email` only.
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | UUID (PK) | `@default(uuid())` |
+| `userId` | UUID?, FK → `User.id` | Null for anonymous submissions; `SetNull` on user delete keeps the message |
+| `name` | TEXT | Submitter name (validated ≤ 120 chars) |
+| `email` | TEXT | Submitter email (format-validated; indexed for lookup) |
+| `subject` | TEXT | Message subject (≤ 200 chars) |
+| `message` | TEXT | Message body (≤ 4000 chars) |
+| `status` | TEXT, default `"new"` | Triage flag (`new` \| `read`) |
+| `createdAt` / `updatedAt` | TIMESTAMP | Indexed on `createdAt` |
+
+Written by the server action `submitContactMessage` (`src/actions/contact.ts`),
+called from the contact page form; failures surface as a toast without leaking
+server internals.
 
 ---
 
@@ -385,6 +409,8 @@ erDiagram
 | Delete this | Also removes |
 |---|---|
 | `User` | Cart → CartItems, Orders → OrderItems, Reviews |
+| `User` | ContactMessages are kept — `userId` becomes null (`SetNull`) |
+| `User` | ContactMessages are kept — `userId` becomes null (`SetNull`) |
 | `Product` | CartItems, OrderItems, Reviews |
 | `Cart` | CartItems |
 | `Order` | OrderItems |
@@ -400,3 +426,5 @@ erDiagram
 | `20261028071645_add_ecommerce_models` | 2026-10-28 | Added Order, OrderItem, Review |
 | `20261030042930_change_role_default_to_customer` | 2026-10-30 | Changed User.role default from `"user"` to `"customer"` |
 | `20261031044534_add_sizes_colors_featured` | 2026-10-31 | Added `sizes` (TEXT?), `colors` (TEXT?), `featured` (Boolean) to Product |
+| `20261214092648_add_images_to_product` | 2026-12-14 | Added `images` (TEXT?) to Product |
+| `20261216153623_add_contact_messages_table` | 2026-12-16 | Added ContactMessage model (storefront contact-form submissions) |

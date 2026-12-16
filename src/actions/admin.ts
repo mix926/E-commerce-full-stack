@@ -157,7 +157,10 @@ export async function createProduct(formData: FormData) {
   });
 
   revalidatePath('/admin/products');
-  redirect('/admin/products');
+  // No redirect(): this action is awaited programmatically from
+  // NewProductForm, where redirect() would surface as a NEXT_REDIRECT
+  // rejection. The caller navigates after resolving instead.
+  return { success: true };
 }
 
 export async function updateProduct(id: string, formData: FormData) {
@@ -183,7 +186,9 @@ export async function updateProduct(id: string, formData: FormData) {
   });
 
   revalidatePath('/admin/products');
-  redirect('/admin/products');
+  revalidatePath(`/products/${id}`);
+  // No redirect() — EditProductForm awaits this action programmatically.
+  return { success: true };
 }
 
 export async function deleteProduct(id: string) {
@@ -287,7 +292,10 @@ export async function createCategory(formData: FormData) {
 
   revalidatePath('/admin/categories');
   revalidatePath('/admin/products');
-  redirect('/admin/categories');
+  // No redirect(): AdminCategoriesContent awaits this action inside a
+  // try/catch, so redirect() would surface as a NEXT_REDIRECT rejection and
+  // the user would see a failure toast for a successful create.
+  return { success: true, message: `Category "${nameEn}" created` };
 }
 
 export async function deleteCategory(category: string) {

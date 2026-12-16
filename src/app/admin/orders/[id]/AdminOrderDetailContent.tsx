@@ -26,13 +26,13 @@ export default function AdminOrderDetailContent({ order }: Props) {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900">
+      <h1 className="text-2xl font-bold text-[var(--p-heading)]">
         {t('order.number')}{order.id.slice(-8).toUpperCase()}
       </h1>
 
       {/* Customer Info */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">{t('admin.customer')}</h2>
+        <h2 className="text-lg font-semibold text-[var(--p-heading)] mb-3">{t('admin.customer')}</h2>
         <p className="text-sm text-gray-700">
           <span className="font-medium">{t('admin.name')}:</span> {order.user.name ?? '—'}
         </p>
@@ -47,7 +47,7 @@ export default function AdminOrderDetailContent({ order }: Props) {
       {/* Order Items */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100">
-          <h2 className="text-lg font-semibold text-gray-900">{t('order.orderItems')}</h2>
+          <h2 className="text-lg font-semibold text-[var(--p-heading)]">{t('order.orderItems')}</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -69,7 +69,7 @@ export default function AdminOrderDetailContent({ order }: Props) {
                         alt={item.product.name}
                         className="w-10 h-10 object-cover rounded-lg"
                       />
-                      <span className="font-medium text-gray-900">{item.product.name}</span>
+                      <span className="font-medium text-[var(--p-heading)]">{item.product.name}</span>
                     </div>
                   </td>
                   <td className="px-6 py-4 text-gray-700">{item.quantity}</td>
@@ -83,7 +83,7 @@ export default function AdminOrderDetailContent({ order }: Props) {
           </table>
         </div>
         <div className="px-6 py-4 border-t border-gray-100 flex justify-end">
-          <p className="text-base font-bold text-gray-900">
+          <p className="text-base font-bold text-[var(--p-heading)]">
             {t('admin.total')}: ${order.total.toFixed(2)}
           </p>
         </div>
@@ -91,7 +91,7 @@ export default function AdminOrderDetailContent({ order }: Props) {
 
       {/* Status Updater */}
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-3">{t('admin.status')}</h2>
+        <h2 className="text-lg font-semibold text-[var(--p-heading)] mb-3">{t('admin.status')}</h2>
         <OrderStatusUpdater orderId={order.id} currentStatus={order.status} />
       </div>
     </div>

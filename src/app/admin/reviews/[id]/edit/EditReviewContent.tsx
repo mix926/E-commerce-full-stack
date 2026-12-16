@@ -27,7 +27,7 @@ export default function EditReviewContent({ review }: Props) {
         <ArrowLeft className="w-4 h-4" /> {t('admin.backToReviews')}
       </Link>
 
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">{t('admin.editReview')}</h1>
+      <h1 className="text-2xl font-bold text-[var(--p-heading)] mb-6">{t('admin.editReview')}</h1>
 
       {/* Product info */}
       <div className="bg-white border border-gray-200 rounded-2xl p-4 mb-6 flex items-center gap-4 shadow-sm">
@@ -37,7 +37,7 @@ export default function EditReviewContent({ review }: Props) {
           className="w-14 h-14 rounded-xl object-cover border border-gray-100"
         />
         <div>
-          <p className="font-semibold text-gray-900">{review.product.name}</p>
+          <p className="font-semibold text-[var(--p-heading)]">{review.product.name}</p>
           <p className="text-xs text-gray-400 mt-0.5">
             by {review.user.name ?? review.user.email}
           </p>
@@ -58,7 +58,7 @@ export default function EditReviewContent({ review }: Props) {
             name="rating"
             defaultValue={review.rating}
             required
-            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white shadow-sm"
+            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring bg-white shadow-sm"
           >
             <option value="5">{t('product.star5')}</option>
             <option value="4">{t('product.star4')}</option>
@@ -78,14 +78,14 @@ export default function EditReviewContent({ review }: Props) {
             required
             rows={5}
             defaultValue={review.comment}
-            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none shadow-sm"
+            className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none shadow-sm"
           />
         </div>
 
         <div className="flex items-center gap-3 pt-1">
           <button
             type="submit"
-            className="bg-blue-600 text-white px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-blue-700 transition-colors shadow-md shadow-blue-500/25 active:scale-95"
+            className="bg-[var(--p-accent)] text-[var(--p-accent-text)] px-6 py-2.5 rounded-xl text-sm font-bold hover:bg-[var(--p-accent-hover)] transition-colors shadow-md shadow-blue-500/25 active:scale-95"
           >
             {t('admin.saveReview')}
           </button>

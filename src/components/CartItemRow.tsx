@@ -67,7 +67,7 @@ export default function CartItemRow({ item }: CartItemRowProps) {
       {/* Item Info */}
       <div className="flex-1 min-w-0">
         <Link href={`/products/${item.product.id}`}>
-          <h3 className="font-bold text-gray-900 hover:text-blue-600 transition-colors line-clamp-2 text-sm md:text-base">
+          <h3 className="font-bold text-[var(--p-heading)] hover:text-blue-600 transition-colors line-clamp-2 text-sm md:text-base">
             {item.product.name}
           </h3>
         </Link>
@@ -84,7 +84,7 @@ export default function CartItemRow({ item }: CartItemRowProps) {
             >
               <Minus className="w-3.5 h-3.5 text-gray-600" />
             </button>
-            <span className="px-3 py-1 text-sm font-bold text-gray-900 min-w-[2rem] text-center">
+            <span className="px-3 py-1 text-sm font-bold text-[var(--p-heading)] min-w-[2rem] text-center">
               {qty}
             </span>
             <button
@@ -109,7 +109,7 @@ export default function CartItemRow({ item }: CartItemRowProps) {
 
       {/* Line Total */}
       <div className="shrink-0 text-right">
-        <p className="font-bold text-gray-900">
+        <p className="font-bold text-[var(--p-heading)]">
           ${(item.product.price * qty).toFixed(2)}
         </p>
       </div>

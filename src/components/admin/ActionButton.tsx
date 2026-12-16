@@ -13,8 +13,8 @@ interface ActionButtonProps {
 }
 
 const variantClasses = {
-  primary: 'bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800',
-  secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 active:bg-gray-300',
+  primary: 'bg-[var(--p-accent)] text-[var(--p-accent-text)] hover:bg-[var(--p-accent-hover)] active:bg-[var(--p-accent-hover)]',
+  secondary: 'bg-gray-100 text-[var(--p-heading)] hover:bg-gray-200 active:bg-gray-300',
   danger: 'bg-red-50 text-red-600 hover:bg-red-100 border border-red-200',
   ghost: 'text-gray-600 hover:bg-gray-100 active:bg-gray-200',
 };

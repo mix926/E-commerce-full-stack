@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 import Providers from '@/components/Providers';
 
 export const dynamic = 'force-dynamic';
@@ -31,18 +29,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={plusJakartaSans.variable}>
-      <body className="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 min-h-screen flex flex-col antialiased font-sans transition-colors duration-200">
-        <Providers>
-          {/* Main Navigation */}
-          <Navbar />
-
-          {/* Main Content Area */}
-          <main className="flex-1">{children}</main>
-
-          {/* E-Commerce Footer */}
-          <Footer />
-        </Providers>
+    <html lang="en" className={plusJakartaSans.variable} suppressHydrationWarning>
+      <body className="min-h-screen flex flex-col antialiased font-sans transition-colors duration-200">
+        {/* Pre-hydration theme bootstrap: applies Pattern 2 (.dark) or Pattern 1
+            (default) before first paint so saved dark sessions never flash the
+            light pattern and never revert to an unstyled default state. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem('theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.classList.toggle('dark',d);r.style.colorScheme=d?'dark':'light';}catch(e){}})();`,
+          }}
+        />
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

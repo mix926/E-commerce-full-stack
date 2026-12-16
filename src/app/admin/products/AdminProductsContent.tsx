@@ -68,7 +68,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
         actions={
           <Link
             href="/admin/products/new"
-            className="inline-flex items-center gap-2 bg-blue-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors shadow-md hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 bg-[var(--p-accent)] text-[var(--p-accent-text)] px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-[var(--p-accent-hover)] transition-colors shadow-md hover:-translate-y-0.5"
           >
             <Plus className="w-4 h-4" />
             {t('admin.addProduct')}
@@ -89,7 +89,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
                 placeholder="Search name or category…"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
 
@@ -97,7 +97,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
             <select
               value={categoryFilter}
               onChange={e => setCategoryFilter(e.target.value)}
-              className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring bg-white"
             >
               <option value="all">All Categories</option>
               {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
@@ -107,7 +107,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
             <select
               value={stockFilter}
               onChange={e => setStockFilter(e.target.value as typeof stockFilter)}
-              className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring bg-white"
             >
               <option value="all">All Stock</option>
               <option value="in_stock">✓ In Stock</option>
@@ -157,7 +157,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
                     {/* Name + featured badge */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-slate-900 text-sm truncate">{product.name}</span>
+                        <span className="font-semibold text-[var(--p-heading)] text-sm truncate">{product.name}</span>
                         {product.featured && (
                           <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200 shrink-0">
                             <Star className="w-2.5 h-2.5 fill-current" /> Featured
@@ -176,7 +176,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
                   </div>
 
                   {/* Price */}
-                  <div className="text-sm font-bold text-slate-900">
+                  <div className="text-sm font-bold text-[var(--p-heading)]">
                     ${product.price.toFixed(2)}
                   </div>
 
@@ -222,7 +222,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
           </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-2xl border border-slate-200">
-            <Package className="w-14 h-14 text-slate-300 mx-auto mb-4" />
+            <Package className="w-14 h-14 text-[var(--p-muted)] mx-auto mb-4" />
             <p className="text-slate-700 font-bold text-lg mb-1">No products found</p>
             <p className="text-slate-500 text-sm mb-6">
               {searchTerm || categoryFilter !== 'all' || stockFilter !== 'all'
@@ -232,7 +232,7 @@ export default function AdminProductsContent({ products }: { products: Product[]
             {(searchTerm || categoryFilter !== 'all' || stockFilter !== 'all') && (
               <button
                 onClick={() => { setSearchTerm(''); setCategoryFilter('all'); setStockFilter('all'); }}
-                className="px-5 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors"
+                className="px-5 py-2 bg-[var(--p-accent)] text-[var(--p-accent-text)] rounded-xl text-sm font-semibold hover:bg-[var(--p-accent-hover)] transition-colors"
               >
                 Clear filters
               </button>

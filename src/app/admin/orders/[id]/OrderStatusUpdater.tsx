@@ -28,7 +28,7 @@ export default function OrderStatusUpdater({
       <select
         value={status}
         onChange={(e) => setStatus(e.target.value)}
-        className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
       >
         {statuses.map((s) => (
           <option key={s} value={s}>
@@ -39,7 +39,7 @@ export default function OrderStatusUpdater({
       <button
         onClick={handleSave}
         disabled={isPending}
-        className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 transition-colors"
+        className="bg-[var(--p-accent)] text-[var(--p-accent-text)] px-4 py-2 rounded-lg text-sm font-medium hover:bg-[var(--p-accent-hover)] disabled:opacity-50 transition-colors"
       >
         {isPending ? t('admin.saving') : t('admin.save')}
       </button>

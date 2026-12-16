@@ -68,14 +68,14 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
   const activeProduct = showcaseProducts[activeIdx];
 
   const features = [
-    { icon: <Truck className="w-6 h-6 text-blue-600" />, title: t('home.features.freeShipping'), desc: t('home.features.freeShippingDesc'), color: 'text-blue-600', bg: 'bg-blue-50' },
-    { icon: <RefreshCw className="w-6 h-6 text-emerald-600" />, title: t('home.features.easyReturns'), desc: t('home.features.easyReturnsDesc'), color: 'text-emerald-600', bg: 'bg-emerald-50' },
-    { icon: <ShieldCheck className="w-6 h-6 text-violet-600" />, title: t('home.features.securePayment'), desc: t('home.features.securePaymentDesc'), color: 'text-violet-600', bg: 'bg-violet-50' },
-    { icon: <Star className="w-6 h-6 text-amber-600" />, title: t('home.features.topQuality'), desc: t('home.features.topQualityDesc'), color: 'text-amber-600', bg: 'bg-amber-50' },
+    { icon: <Truck className="w-6 h-6" style={{ color: 'var(--p-structure)' }} />, title: t('home.features.freeShipping'), desc: t('home.features.freeShippingDesc'), bg: 'var(--p-bg-card)', border: 'var(--p-border)' },
+    { icon: <RefreshCw className="w-6 h-6" style={{ color: 'var(--p-structure)' }} />, title: t('home.features.easyReturns'), desc: t('home.features.easyReturnsDesc'), bg: 'var(--p-bg-card)', border: 'var(--p-border)' },
+    { icon: <ShieldCheck className="w-6 h-6" style={{ color: 'var(--p-structure)' }} />, title: t('home.features.securePayment'), desc: t('home.features.securePaymentDesc'), bg: 'var(--p-bg-card)', border: 'var(--p-border)' },
+    { icon: <Star className="w-6 h-6" style={{ color: 'var(--p-accent)' }} />, title: t('home.features.topQuality'), desc: t('home.features.topQualityDesc'), bg: 'var(--p-bg-card)', border: 'var(--p-border)' },
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+    <div className="min-h-screen" style={{ background: 'var(--p-bg)' }}>
       <style>{`
         @keyframes fadeUp      { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
         @keyframes fadeLeft    { from{opacity:0;transform:translateX(-24px)} to{opacity:1;transform:translateX(0)} }
@@ -91,11 +91,14 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
           HERO SECTION
       ═══════════════════════════════════════════ */}
       {!searchQuery && (
-        <section className="relative overflow-hidden border-b border-slate-200 min-h-[500px] sm:min-h-[600px] lg:min-h-[650px]">
-          {/* Background gradients */}
-          <div className="absolute inset-0 pointer-events-none opacity-40">
-            <div className="absolute top-0 left-1/4 w-96 h-96 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl" />
-            <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl" />
+        <section className="relative overflow-hidden min-h-[500px] sm:min-h-[600px] lg:min-h-[650px]"
+          style={{ borderBottom: '1px solid #DDE3ED' }}>
+          {/* subtle background glow */}
+          <div className="absolute inset-0 pointer-events-none opacity-30">
+            <div className="absolute top-0 left-1/4 w-96 h-96 rounded-full mix-blend-multiply filter blur-3xl"
+              style={{ background: 'var(--p-announcement-text)' }} />
+            <div className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full mix-blend-multiply filter blur-3xl"
+              style={{ background: '#FFF3B0' }} />
           </div>
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-32">
@@ -105,22 +108,29 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
               <div className="text-center lg:text-left" style={{ animation: 'fadeLeft .65s cubic-bezier(.22,1,.36,1) both' }}>
 
                 <h1 className="font-black tracking-tight leading-tight mb-6" style={{ fontSize: 'clamp(1.875rem, 6vw, 3.75rem)' }}>
-                  <span className="block text-slate-900">{t('home.hero.title1')}</span>
-                  <span className="block bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 bg-clip-text text-transparent">{t('home.hero.title2')}</span>
+                  <span className="block" style={{ color: 'var(--p-structure)' }}>{t('home.hero.title1')}</span>
+                  <span className="block" style={{ color: 'var(--p-accent)' }}>{t('home.hero.title2')}</span>
                 </h1>
 
-                <p className="text-slate-600 text-lg leading-relaxed mb-8 max-w-md mx-auto lg:mx-0 font-medium">
+                <p className="text-lg leading-relaxed mb-8 max-w-md mx-auto lg:mx-0 font-medium"
+                  style={{ color: 'var(--p-muted)' }}>
                   {t('home.hero.subtitle')}
                 </p>
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-10">
+                  {/* 10% accent: primary CTA */}
                   <Link href="/products"
-                    className="group inline-flex items-center justify-center gap-2 font-bold px-8 py-4 rounded-2xl text-white transition-all duration-200 hover:-translate-y-1 active:scale-95 shadow-lg shadow-blue-600/30 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800">
+                    className="group inline-flex items-center justify-center gap-2 font-bold px-8 py-4 rounded-2xl transition-all duration-200 hover:-translate-y-1 active:scale-95"
+                    style={{ background: 'var(--p-accent)', color: 'var(--p-accent-text)', boxShadow: '0 4px 20px var(--p-accent-glow)' }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--p-accent-hover)'; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'var(--p-accent)'; }}>
                     {t('home.hero.shopNow')}
                     <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                   </Link>
+                  {/* 30% cobalt secondary */}
                   <Link href="/products?category=Electronics"
-                    className="inline-flex items-center justify-center gap-2 font-semibold px-8 py-4 rounded-2xl transition-all duration-200 hover:-translate-y-1 active:scale-95 text-slate-700 bg-white hover:bg-slate-50 border-2 border-slate-200 hover:border-slate-300 shadow-sm">
+                    className="inline-flex items-center justify-center gap-2 font-semibold px-8 py-4 rounded-2xl transition-all duration-200 hover:-translate-y-1 active:scale-95"
+                    style={{ color: 'var(--p-structure)', background: 'var(--p-bg-card)', border: '2px solid #DDE3ED' }}>
                     {t('home.hero.viewElectronics')}
                   </Link>
                 </div>
@@ -131,8 +141,9 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
                     { icon: <Truck className="w-4 h-4" />, label: 'Free shipping $50+' },
                     { icon: <RefreshCw className="w-4 h-4" />, label: '30-day returns' },
                   ].map(b => (
-                    <span key={b.label} className="flex items-center gap-2 text-slate-600 text-sm font-medium">
-                      <span className="text-blue-600">{b.icon}</span>{b.label}
+                    <span key={b.label} className="flex items-center gap-2 text-sm font-medium"
+                      style={{ color: 'var(--p-muted)' }}>
+                      <span style={{ color: 'var(--p-structure)' }}>{b.icon}</span>{b.label}
                     </span>
                   ))}
                 </div>
@@ -142,10 +153,11 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
               {activeProduct && (
                 <div className="hidden lg:flex flex-col shrink-0 w-full" style={{ animation: 'fadeRight .7s cubic-bezier(.22,1,.36,1) .1s both' }}>
                   <Link href={`/products/${activeProduct.id}`}
-                    className="group block rounded-3xl overflow-hidden relative shadow-2xl shadow-blue-600/20 hover:shadow-2xl hover:shadow-blue-600/30 transition-all duration-300">
+                    className="group block rounded-3xl overflow-hidden relative hover:shadow-2xl transition-all duration-300"
+                    style={{ boxShadow: '0 20px 60px var(--p-accent-glow)' }}>
 
                     {/* Image */}
-                    <div className="relative overflow-hidden bg-slate-100" style={{ aspectRatio: '1' }}>
+                    <div className="relative overflow-hidden" style={{ aspectRatio: '1', background: 'var(--p-bg-muted)' }}>
                       <img
                         key={activeProduct.id}
                         src={activeProduct.image}
@@ -155,42 +167,51 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
                           animation: animating ? undefined : `${direction === 'next' ? 'slideInNext' : 'slideInPrev'} .5s cubic-bezier(.22,1,.36,1) both`,
                         }}
                       />
-                      {/* Shine overlay */}
-                      <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/20 via-transparent to-transparent" />
-                      {/* Badges */}
-                      <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full text-xs font-bold bg-white/95 text-blue-600 shadow-lg backdrop-blur">
+                      <div className="absolute inset-0 pointer-events-none"
+                        style={{ background: 'linear-gradient(to bottom right, rgba(255,255,255,.15), transparent)' }} />
+                      {/* Category badge — 30% cobalt */}
+                      <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full text-xs font-bold backdrop-blur"
+                        style={{ background: 'var(--p-structure)', color: 'var(--p-structure-pale)' }}>
                         {activeProduct.category}
                       </div>
-                      <div className="absolute top-4 right-4 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-white/95 text-slate-700 shadow-lg backdrop-blur">
+                      {/* Rating badge */}
+                      <div className="absolute top-4 right-4 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold backdrop-blur"
+                        style={{ background: 'var(--p-bg-card)', color: 'var(--p-body)' }}>
                         <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                         {activeProduct.rating.toFixed(1)}
                       </div>
                     </div>
 
                     {/* Info */}
-                    <div className="p-6 bg-white border-t-2 border-slate-100"
-                      style={animating ? { opacity: 0 } : { animation: `${direction === 'next' ? 'slideInNext' : 'slideInPrev'} .5s cubic-bezier(.22,1,.36,1) .05s both` }}>
-                      <p className="text-slate-900 font-bold text-lg leading-snug line-clamp-2 mb-2">
+                    <div className="p-6"
+                      style={animating
+                        ? { opacity: 0, background: 'var(--p-bg-card)', borderTop: '2px solid #DDE3ED' }
+                        : { animation: `${direction === 'next' ? 'slideInNext' : 'slideInPrev'} .5s cubic-bezier(.22,1,.36,1) .05s both`, background: 'var(--p-bg-card)', borderTop: '2px solid #DDE3ED' }
+                      }>
+                      <p className="font-bold text-lg leading-snug line-clamp-2 mb-2"
+                        style={{ color: 'var(--p-body)' }}>
                         {activeProduct.name}
                       </p>
                       <div className="flex items-center justify-between">
-                        <span className="text-3xl font-black text-blue-600">
+                        <span className="text-3xl font-black" style={{ color: 'var(--p-structure)' }}>
                           ${activeProduct.price.toFixed(2)}
                         </span>
-                        <span className="text-xs font-bold px-3 py-2 rounded-xl text-white bg-gradient-to-r from-blue-600 to-blue-700">
+                        {/* 10% sunshine: view button */}
+                        <span className="text-xs font-bold px-3 py-2 rounded-xl"
+                          style={{ background: 'var(--p-accent)', color: 'var(--p-accent-text)' }}>
                           View →
                         </span>
                       </div>
                     </div>
 
                     {/* Auto-progress bar */}
-                    <div className="h-1 w-full bg-slate-200">
-                      <div key={`${activeIdx}-bar`} className="h-full bg-gradient-to-r from-blue-600 to-purple-600"
-                        style={{ animation: 'progressBar 4s linear both' }} />
+                    <div className="h-1 w-full" style={{ background: 'var(--p-border)' }}>
+                      <div key={`${activeIdx}-bar`} className="h-full"
+                        style={{ background: 'var(--p-accent)', animation: 'progressBar 4s linear both' }} />
                     </div>
                   </Link>
 
-                  {/* Navigation */}
+                  {/* Navigation dots */}
                   <div className="flex items-center justify-center gap-3 mt-6">
                     {showcaseProducts.map((_, i) => (
                       <button key={i} onClick={() => goTo(i)}
@@ -198,7 +219,7 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
                         style={{
                           width: i === activeIdx ? 28 : 8,
                           height: 8,
-                          background: i === activeIdx ? 'linear-gradient(90deg, #2563eb, #7c3aed)' : '#e2e8f0',
+                          background: i === activeIdx ? 'var(--p-structure)' : 'var(--p-border)',
                           cursor: 'pointer',
                           border: 'none',
                           padding: 0,
@@ -217,19 +238,21 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
           STATS BAR
       ═══════════════════════════════════════════ */}
       {!searchQuery && (
-        <div ref={statsReveal.ref} className="bg-white border-b border-slate-200">
+        <div ref={statsReveal.ref} style={{ background: 'var(--p-bg-card)', borderBottom: '1px solid #DDE3ED' }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-200">
+            <div className="grid grid-cols-2 md:grid-cols-4" style={{ borderColor: 'var(--p-border)' }}>
               {[
-                { value: '500+', label: t('home.products'), color: 'text-blue-600' },
-                { value: '10k+', label: t('home.customers'), color: 'text-emerald-600' },
-                { value: '4.9★', label: t('home.rating'), color: 'text-amber-500' },
-                { value: 'Free', label: 'Shipping on $50+', color: 'text-violet-600' },
+                { value: '500+', label: t('home.products'), color: 'var(--p-structure)' },
+                { value: '10k+', label: t('home.customers'), color: 'var(--p-structure)' },
+                { value: '4.9★', label: t('home.rating'), color: 'var(--p-accent)' },
+                { value: 'Free', label: 'Shipping on $50+', color: 'var(--p-structure)' },
               ].map((s, i) => (
                 <div key={s.label} className="py-6 sm:py-8 px-3 sm:px-6 text-center"
-                  style={statsReveal.visible ? { animation: `fadeUp .5s cubic-bezier(.22,1,.36,1) ${i * 60}ms both` } : { opacity: 0 }}>
-                  <p className={`text-2xl sm:text-3xl font-black ${s.color}`}>{s.value}</p>
-                  <p className="text-xs text-slate-500 mt-1.5 font-semibold uppercase tracking-wide">{s.label}</p>
+                  style={statsReveal.visible
+                    ? { animation: `fadeUp .5s cubic-bezier(.22,1,.36,1) ${i * 60}ms both`, borderRight: i < 3 ? '1px solid #DDE3ED' : 'none' }
+                    : { opacity: 0 }}>
+                  <p className="text-2xl sm:text-3xl font-black" style={{ color: s.color }}>{s.value}</p>
+                  <p className="text-xs mt-1.5 font-semibold uppercase tracking-wide" style={{ color: 'var(--p-muted)' }}>{s.label}</p>
                 </div>
               ))}
             </div>
@@ -241,18 +264,20 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
           FEATURES SECTION
       ═══════════════════════════════════════════ */}
       {!searchQuery && (
-        <section className="bg-white border-b border-slate-200">
+        <section style={{ background: 'var(--p-bg)', borderBottom: '1px solid #DDE3ED' }}>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {features.map((f) => (
-                <div key={f.title} className={`${f.bg} border border-slate-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-300 group cursor-default`}>
+                <div key={f.title} className="rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-300 group cursor-default"
+                  style={{ background: f.bg, border: `1px solid ${f.border}` }}>
                   <div className="flex items-start gap-3 sm:gap-4">
-                    <div className="p-2 sm:p-3 bg-white rounded-xl group-hover:scale-110 transition-transform duration-300 shadow-sm shrink-0">
+                    <div className="p-2 sm:p-3 rounded-xl group-hover:scale-110 transition-transform duration-300 shadow-sm shrink-0"
+                      style={{ background: 'var(--p-structure-pale)' }}>
                       {f.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-bold text-slate-900 text-sm sm:text-base leading-tight">{f.title}</p>
-                      <p className="text-xs sm:text-sm text-slate-600 mt-1">{f.desc}</p>
+                      <p className="font-bold text-sm sm:text-base leading-tight" style={{ color: 'var(--p-body)' }}>{f.title}</p>
+                      <p className="text-xs sm:text-sm mt-1" style={{ color: 'var(--p-muted)' }}>{f.desc}</p>
                     </div>
                   </div>
                 </div>
@@ -265,17 +290,19 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
       {/* ═══════════════════════════════════════════
           MAIN CONTENT
       ═══════════════════════════════════════════ */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16" style={{ background: 'var(--p-bg)' }}>
 
         {searchQuery && (
-          <div className="mb-8 sm:mb-10 p-4 sm:p-6 bg-blue-50 rounded-2xl border-2 border-blue-200 flex items-start gap-4">
-            <Tag className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600 mt-0.5 shrink-0" />
+          <div className="mb-8 sm:mb-10 p-4 sm:p-6 rounded-2xl border-2 flex items-start gap-4"
+            style={{ background: 'var(--p-structure-pale)', borderColor: 'var(--p-structure)' }}>
+            <Tag className="w-5 h-5 sm:w-6 sm:h-6 mt-0.5 shrink-0" style={{ color: 'var(--p-structure)' }} />
             <div className="flex-1 min-w-0">
-              <h2 className="font-bold text-slate-900 text-base sm:text-lg">
-                {t('home.searchResults')} <span className="text-blue-600 break-words">&ldquo;{searchQuery}&rdquo;</span>
+              <h2 className="font-bold text-base sm:text-lg" style={{ color: 'var(--p-body)' }}>
+                {t('home.searchResults')} <span style={{ color: 'var(--p-structure)' }} className="break-words">&ldquo;{searchQuery}&rdquo;</span>
               </h2>
-              <p className="text-slate-600 text-xs sm:text-sm mt-1">{products.length} {t('home.productsFound')}</p>
-              <Link href="/" className="mt-3 inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors">
+              <p className="text-xs sm:text-sm mt-1" style={{ color: 'var(--p-muted)' }}>{products.length} {t('home.productsFound')}</p>
+              <Link href="/" className="mt-3 inline-flex items-center gap-1 text-xs sm:text-sm font-bold transition-colors"
+                style={{ color: 'var(--p-structure)' }}>
                 <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 rotate-180" /> {t('home.clearSearch')}
               </Link>
             </div>
@@ -286,24 +313,31 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
         {!searchQuery && (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
             <div>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900">{t('home.allProducts')}</h2>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">{products.length} {t('home.productsAvailable')}</p>
+              <h2 className="text-2xl sm:text-3xl font-black" style={{ color: 'var(--p-structure)' }}>{t('home.allProducts')}</h2>
+              <p className="text-xs sm:text-sm mt-1 font-medium" style={{ color: 'var(--p-muted)' }}>{products.length} {t('home.productsAvailable')}</p>
             </div>
+            {/* 10% sunshine: View All CTA */}
             <Link href="/products"
-              className="group text-xs sm:text-sm font-bold text-white flex items-center gap-2 bg-blue-600 hover:bg-blue-700 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all duration-200 hover:-translate-y-0.5 shadow-lg shadow-blue-600/20 touch-target shrink-0">
+              className="group text-xs sm:text-sm font-bold flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl transition-all duration-200 hover:-translate-y-0.5 touch-target shrink-0"
+              style={{ background: 'var(--p-accent)', color: 'var(--p-accent-text)', boxShadow: '0 4px 14px var(--p-accent-glow)' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--p-accent-hover)'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'var(--p-accent)'; }}>
               {t('home.viewAll')} <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </Link>
           </div>
         )}
 
         {products.length === 0 ? (
-          <div className="text-center py-24 bg-slate-50 rounded-3xl border-2 border-slate-200">
-            <div className="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
-              <Star className="w-10 h-10 text-blue-600" />
+          <div className="text-center py-24 rounded-3xl border-2"
+            style={{ background: 'var(--p-bg-card)', borderColor: 'var(--p-border)' }}>
+            <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6"
+              style={{ background: 'var(--p-structure-pale)' }}>
+              <Star className="w-10 h-10" style={{ color: 'var(--p-accent)' }} />
             </div>
-            <h3 className="text-2xl font-black text-slate-900 mb-3">{t('home.noProductsFound')}</h3>
-            <p className="text-slate-600 mb-8 text-base max-w-md mx-auto">{t('home.noProductsDesc')}</p>
-            <Link href="/" className="inline-flex items-center gap-2 bg-blue-600 text-white px-8 py-3 rounded-xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-600/20 hover:-translate-y-0.5">
+            <h3 className="text-2xl font-black mb-3" style={{ color: 'var(--p-structure)' }}>{t('home.noProductsFound')}</h3>
+            <p className="mb-8 text-base max-w-md mx-auto" style={{ color: 'var(--p-muted)' }}>{t('home.noProductsDesc')}</p>
+            <Link href="/" className="inline-flex items-center gap-2 px-8 py-3 rounded-xl transition-all font-bold hover:-translate-y-0.5"
+              style={{ background: 'var(--p-accent)', color: 'var(--p-accent-text)', boxShadow: '0 4px 14px var(--p-accent-glow)' }}>
               {t('home.browseAll')} <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -322,13 +356,14 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
           <section className="mt-24">
             <div className="flex items-center justify-between mb-10">
               <div>
-                <h2 className="text-3xl font-black text-slate-900 flex items-center gap-3">
-                  <div className="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="w-6 h-6 text-amber-600" />
+                <h2 className="text-3xl font-black flex items-center gap-3" style={{ color: 'var(--p-structure)' }}>
+                  <div className="w-10 h-10 rounded-lg flex items-center justify-center"
+                    style={{ background: 'var(--p-structure-pale)' }}>
+                    <TrendingUp className="w-6 h-6" style={{ color: 'var(--p-accent)' }} />
                   </div>
                   {t('home.topRated')}
                 </h2>
-                <p className="text-sm text-slate-500 mt-2 font-medium">{t('home.topRatedDesc')}</p>
+                <p className="text-sm mt-2 font-medium" style={{ color: 'var(--p-muted)' }}>{t('home.topRatedDesc')}</p>
               </div>
             </div>
             <div ref={featuredReveal.ref} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
@@ -343,23 +378,31 @@ export default function HomeContent({ products, featuredProducts, searchQuery, c
 
         {/* Bottom CTA */}
         {!searchQuery && (
-          <div className="mt-24 rounded-3xl overflow-hidden relative text-center py-16 px-6 border-2 border-slate-200 bg-gradient-to-br from-slate-50 to-white shadow-lg">
-            {/* Decorative elements */}
-            <div className="absolute inset-0 pointer-events-none opacity-30">
-              <div className="absolute top-0 left-1/4 w-64 h-64 bg-blue-300 rounded-full mix-blend-multiply filter blur-3xl" />
-              <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-purple-300 rounded-full mix-blend-multiply filter blur-3xl" />
+          <div className="mt-24 rounded-3xl overflow-hidden relative text-center py-16 px-6 border-2"
+            style={{ background: 'var(--p-cta-banner-bg)', borderColor: 'var(--p-cta-banner-border)' }}>
+            {/* Decorative glows */}
+            <div className="absolute inset-0 pointer-events-none opacity-20">
+              <div className="absolute top-0 left-1/4 w-64 h-64 rounded-full mix-blend-screen filter blur-3xl"
+                style={{ background: 'var(--p-structure-pale)' }} />
+              <div className="absolute bottom-0 right-1/4 w-64 h-64 rounded-full mix-blend-screen filter blur-3xl"
+                style={{ background: 'var(--p-accent)' }} />
             </div>
 
             <div className="relative">
-              <div className="inline-flex items-center gap-2 bg-white border border-slate-200 text-blue-700 text-xs font-bold px-4 py-2 rounded-full mb-5 shadow-sm">
-                <Zap className="w-4 h-4 text-blue-600" /> Limited time offer
+              <div className="inline-flex items-center gap-2 border text-xs font-bold px-4 py-2 rounded-full mb-5"
+                style={{ background: 'var(--p-cta-pill-bg)', borderColor: 'var(--p-cta-pill-border)', color: 'var(--p-cta-pill-text)' }}>
+                <Zap className="w-4 h-4" style={{ color: 'var(--p-accent)' }} /> {t('home.cta.badge')}
               </div>
-              <h3 className="text-4xl sm:text-5xl font-black text-slate-900 mb-4">Ready to explore?</h3>
-              <p className="text-slate-600 text-lg mb-10 max-w-md mx-auto">
-                Browse our full catalogue and discover thousands of amazing products.
+              <h3 className="text-4xl sm:text-5xl font-black mb-4" style={{ color: 'var(--p-cta-banner-text)' }}>{t('home.cta.title')}</h3>
+              <p className="text-lg mb-10 max-w-md mx-auto" style={{ color: 'var(--p-cta-banner-sub)' }}>
+                {t('home.cta.subtitle')}
               </p>
+              {/* 10% sunshine: bottom CTA */}
               <Link href="/products"
-                className="group inline-flex items-center justify-center gap-2 font-bold px-10 py-4 rounded-2xl text-white transition-all duration-200 shadow-lg shadow-blue-600/30 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 hover:-translate-y-1 active:scale-95">
+                className="group inline-flex items-center justify-center gap-2 font-bold px-10 py-4 rounded-2xl transition-all duration-200 hover:-translate-y-1 active:scale-95"
+                style={{ background: 'var(--p-accent)', color: 'var(--p-accent-text)', boxShadow: '0 4px 20px var(--p-accent-glow)' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--p-accent-hover)'; }}
+                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'var(--p-accent)'; }}>
                 {t('home.browseAll')} <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </Link>
             </div>

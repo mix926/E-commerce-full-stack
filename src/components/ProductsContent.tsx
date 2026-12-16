@@ -33,7 +33,7 @@ export default function ProductsContent({ products, totalCount, search, category
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-6">
 
             <div>
-              <h1 className="text-3xl font-black text-slate-900">
+              <h1 className="text-3xl font-black text-[var(--p-heading)]">
                 {category || t('products.title')}
               </h1>
               <p className="text-sm text-slate-600 mt-2 font-medium">
@@ -54,7 +54,7 @@ export default function ProductsContent({ products, totalCount, search, category
                   <input
                     name="search" type="text" defaultValue={search}
                     placeholder={t('products.search')}
-                    className="pl-10 pr-4 py-2.5 text-sm border-2 border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white w-full sm:w-56 shadow-sm transition-all hover:border-slate-300"
+                    className="pl-10 pr-4 py-2.5 text-sm border-2 border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-ring focus:border-blue-500 bg-white w-full sm:w-56 shadow-sm transition-all hover:border-slate-300"
                   />
                 </div>
               </form>
@@ -98,11 +98,11 @@ export default function ProductsContent({ products, totalCount, search, category
             <div className="w-24 h-24 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
               <Package className="w-12 h-12 text-blue-600" />
             </div>
-            <h3 className="text-2xl font-black text-slate-900 mb-3">{t('products.noFound')}</h3>
+            <h3 className="text-2xl font-black text-[var(--p-heading)] mb-3">{t('products.noFound')}</h3>
             <p className="text-slate-600 mb-8 text-base max-w-md mx-auto">{t('products.noFoundDesc')}</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Link href="/products"
-                className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-8 py-3 rounded-xl hover:bg-blue-700 transition-all font-bold shadow-lg shadow-blue-600/20 hover:-translate-y-0.5">
+                className="inline-flex items-center justify-center gap-2 bg-[var(--p-accent)] text-[var(--p-accent-text)] px-8 py-3 rounded-xl hover:bg-[var(--p-accent-hover)] transition-all font-bold shadow-lg shadow-blue-600/20 hover:-translate-y-0.5">
                 {t('products.clearFilters')} <ArrowRight className="w-4 h-4" />
               </Link>
               <Link href="/"

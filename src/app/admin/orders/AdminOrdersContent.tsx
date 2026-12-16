@@ -60,7 +60,7 @@ export default function AdminOrdersContent({ orders, statusFilter }: Props) {
       label: 'Amount',
       sortable: true,
       render: (value: number) => (
-        <span className="font-semibold text-gray-900">${value.toFixed(2)}</span>
+        <span className="font-semibold text-[var(--p-heading)]">${value.toFixed(2)}</span>
       ),
     },
     {
@@ -104,7 +104,7 @@ export default function AdminOrdersContent({ orders, statusFilter }: Props) {
               <p className="text-xs font-bold uppercase tracking-wide text-gray-600 mb-1">
                 {tab === 'all' ? 'All Orders' : t(`status.${tab}`)}
               </p>
-              <p className="text-2xl font-bold text-gray-900">{statusCounts[tab as keyof typeof statusCounts]}</p>
+              <p className="text-2xl font-bold text-[var(--p-heading)]">{statusCounts[tab as keyof typeof statusCounts]}</p>
             </Link>
           ))}
         </div>
@@ -131,7 +131,7 @@ export default function AdminOrdersContent({ orders, statusFilter }: Props) {
           emptyState={{
             title: 'No Orders',
             description: `No ${activeTab !== 'all' ? activeTab : ''} orders yet`.trim(),
-            icon: <ShoppingBag className="w-12 h-12 text-gray-300" />,
+            icon: <ShoppingBag className="w-12 h-12 text-[var(--p-structure-text)]" />,
           }}
         />
       </div>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { Trash2, Edit2, FolderOpen, Plus, Check, X, Globe, Loader2, Tag } from 'lucide-react';
 import { deleteCategory, renameCategory, createCategory } from '@/actions/admin';
+import { isNextRedirect } from '@/lib/nextRedirect';
 import { useToast } from '@/context/ToastContext';
 import AdminHeader from '@/components/admin/AdminHeader';
 
@@ -72,6 +73,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
         setEditingCategory(null);
         window.location.reload();
       } catch (error) {
+        if (isNextRedirect(error)) return; // navigation handled by Next
         const message = error instanceof Error ? error.message : 'Failed to rename category';
         console.error('Rename error:', error);
         toast.error(message);
@@ -90,6 +92,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
         toast.success(`Category "${category}" deleted successfully`);
         window.location.reload();
       } catch (error) {
+        if (isNextRedirect(error)) return; // navigation handled by Next
         const message = error instanceof Error ? error.message : 'Failed to delete category';
         console.error('Delete error:', error);
         toast.error(message);
@@ -114,6 +117,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
         setCreateNameKm('');
         window.location.reload();
       } catch (error) {
+        if (isNextRedirect(error)) return; // navigation handled by Next
         const message = error instanceof Error ? error.message : 'Failed to create category';
         console.error('Create error:', error);
         toast.error(message);
@@ -121,7 +125,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
     });
   }
 
-  const input = 'border border-gray-200 rounded-xl px-4 py-2.5 w-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white shadow-sm';
+  const input = 'border border-gray-200 rounded-xl px-4 py-2.5 w-full text-sm focus:outline-none focus:ring-2 focus:ring-ring bg-white shadow-sm';
 
   return (
     <div>
@@ -137,7 +141,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
       {!showCreateForm ? (
         <button
           onClick={() => setShowCreateForm(true)}
-          className="mb-6 flex items-center gap-2 px-5 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors shadow-md"
+          className="mb-6 flex items-center gap-2 px-5 py-3 bg-[var(--p-accent)] text-[var(--p-accent-text)] font-bold rounded-xl hover:bg-[var(--p-accent-hover)] transition-colors shadow-md"
         >
           <Plus className="w-5 h-5" />
           Create New Category
@@ -145,7 +149,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
       ) : (
         <form onSubmit={handleCreate} className="mb-6 bg-white border-2 border-indigo-200 rounded-2xl p-6 shadow-lg">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <h3 className="text-lg font-bold text-[var(--p-heading)] flex items-center gap-2">
               <Tag className="w-5 h-5 text-indigo-600" />
               Create New Category
             </h3>
@@ -205,7 +209,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
             <button
               type="submit"
               disabled={isPending || !createNameEn.trim()}
-              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex-1 flex items-center justify-center gap-1.5 px-4 py-3 bg-[var(--p-accent)] text-[var(--p-accent-text)] font-bold rounded-xl hover:bg-[var(--p-accent-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
               {isPending ? 'Creating...' : 'Create Category'}
@@ -238,7 +242,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
                       type="text"
                       value={newName}
                       onChange={(e) => setNewName(e.target.value)}
-                      className="w-full px-4 py-2.5 border-2 border-indigo-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-4 py-2.5 border-2 border-indigo-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                       autoFocus
                     />
                   </div>
@@ -249,7 +253,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
                       value={newNameKm}
                       onChange={(e) => setNewNameKm(e.target.value)}
                       placeholder="ភាសាខ្មែរ (optional)"
-                      className="w-full px-4 py-2.5 border-2 border-indigo-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="w-full px-4 py-2.5 border-2 border-indigo-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                     />
                   </div>
                   <div className="flex gap-2">
@@ -274,7 +278,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
               ) : (
                 // View Mode
                 <>
-                  <h3 className="text-lg font-bold text-slate-900 mb-1">{category.name}</h3>
+                  <h3 className="text-lg font-bold text-[var(--p-heading)] mb-1">{category.name}</h3>
                   {category.nameKm && (
                     <p className="text-sm text-indigo-600 font-medium mb-2">{category.nameKm}</p>
                   )}
@@ -309,7 +313,7 @@ export default function AdminCategoriesContent({ categories }: Props) {
         </div>
       ) : (
         <div className="text-center py-20 bg-white rounded-2xl border-2 border-slate-200">
-          <FolderOpen className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+          <FolderOpen className="w-16 h-16 text-[var(--p-muted)] mx-auto mb-4" />
           <p className="text-slate-700 font-bold text-lg">No Categories Found</p>
           <p className="text-slate-600 text-sm">Create a new category above or add products with categories.</p>
         </div>

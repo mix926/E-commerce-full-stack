@@ -16,11 +16,11 @@ function StarDisplay({ rating }: { rating: number }) {
         <Star
           key={s}
           className={`w-4 h-4 ${
-            s <= rating ? 'fill-amber-400 text-amber-400' : 'fill-gray-200 text-gray-200'
+            s <= rating ? 'fill-amber-400 text-amber-400' : 'fill-[var(--p-border)] text-[var(--p-muted)]'
           }`}
         />
       ))}
-      <span className="ml-2 text-sm font-bold text-gray-900">{rating}</span>
+      <span className="ml-2 text-sm font-bold text-[var(--p-heading)]">{rating}</span>
     </div>
   );
 }
@@ -137,7 +137,7 @@ export default function AdminReviewsContent({
                 placeholder="Search by product or email..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full pl-9 pr-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-blue-500"
               />
               </div>
             </div>
@@ -150,7 +150,7 @@ export default function AdminReviewsContent({
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-blue-500"
               >
                 <option value="all">All Categories</option>
                 {CATEGORIES.map(cat => (
@@ -167,7 +167,7 @@ export default function AdminReviewsContent({
               <select
                 value={ratingFilter}
                 onChange={(e) => setRatingFilter(parseInt(e.target.value))}
-                className="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-2.5 border-2 border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-blue-500"
               >
                 <option value="0">All Ratings</option>
                 <option value="5">⭐⭐⭐⭐⭐ 5 Stars</option>
@@ -226,7 +226,7 @@ export default function AdminReviewsContent({
                     <Link
                       href={`/products/${review.product.id}`}
                       target="_blank"
-                      className="font-bold text-slate-900 hover:text-blue-600 line-clamp-1 mb-2 block"
+                      className="font-bold text-[var(--p-heading)] hover:text-blue-600 line-clamp-1 mb-2 block"
                     >
                       {review.product.name}
                     </Link>
@@ -281,7 +281,7 @@ export default function AdminReviewsContent({
           </div>
         ) : (
           <div className="text-center py-20 bg-white rounded-2xl border-2 border-slate-200">
-            <Star className="w-16 h-16 text-slate-300 mx-auto mb-4" />
+            <Star className="w-16 h-16 text-[var(--p-muted)] mx-auto mb-4" />
             <p className="text-slate-700 font-bold text-lg mb-2">No Reviews Found</p>
             <p className="text-slate-600 text-sm mb-6">
               {hasFilters ? 'Try adjusting your filters' : 'No reviews have been submitted yet'}
@@ -293,7 +293,7 @@ export default function AdminReviewsContent({
                   setCategoryFilter('all');
                   setRatingFilter(0);
                 }}
-                className="px-6 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold hover:bg-blue-700 transition-colors"
+                className="px-6 py-2 bg-[var(--p-accent)] text-[var(--p-accent-text)] rounded-xl text-sm font-bold hover:bg-[var(--p-accent-hover)] transition-colors"
               >
                 Clear Filters
               </button>

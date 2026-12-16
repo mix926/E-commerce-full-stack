@@ -20,9 +20,10 @@ model User {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  cart    Cart?
-  orders  Order[]
-  reviews Review[]
+  cart           Cart?
+  orders         Order[]
+  reviews        Review[]
+  contactMessages ContactMessage[]
 }
 
 model Product {
@@ -126,3 +127,24 @@ model CategoryTranslation {
   @@unique([categoryName, lang])
   @@index([categoryName])
 }
+
+/// Messages submitted through the storefront contact form. Rows are kept for
+/// signed-in users AND anonymous visitors ("any user"): userId is nullable so
+/// guest submissions are stored with just the supplied name/email.
+model ContactMessage {
+  id        String   @id @default(uuid())
+  userId    String?
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("new") // new | read
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([email])
+}
+

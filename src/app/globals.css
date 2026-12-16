@@ -48,88 +48,226 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+/* ═══════════════════════════════════════════════════════════════
+   PATTERN-BOUND PALETTE OVERRIDE
+   Legacy components still carry default Tailwind palette utilities
+   (bg-slate-50, text-gray-900, bg-blue-600, …). Instead of leaving a
+   third "default" look alive, every one of those utilities is re-pointed
+   at the live pattern tokens below. Because the tokens resolve through
+   var(--p-*), the SAME class renders Pattern 1 in light mode and
+   Pattern 2 in dark mode — the theme toggle switches the whole design.
+═══════════════════════════════════════════════════════════════ */
+@theme inline {
+  /* white/black surfaces */
+  --color-white: var(--p-bg-card);
+
+  /* neutral families — one themed ramp for slate/gray/zinc/neutral/stone */
+  --color-slate-50: var(--p-bg);      --color-gray-50: var(--p-bg);
+  --color-zinc-50: var(--p-bg);      --color-neutral-50: var(--p-bg);   --color-stone-50: var(--p-bg);
+  --color-slate-100: var(--p-bg-muted); --color-gray-100: var(--p-bg-muted);
+  --color-zinc-100: var(--p-bg-muted); --color-neutral-100: var(--p-bg-muted); --color-stone-100: var(--p-bg-muted);
+  --color-slate-200: var(--p-secondary); --color-gray-200: var(--p-secondary);
+  --color-zinc-200: var(--p-secondary); --color-neutral-200: var(--p-secondary); --color-stone-200: var(--p-secondary);
+  --color-slate-300: var(--p-border); --color-gray-300: var(--p-border);
+  --color-zinc-300: var(--p-border); --color-neutral-300: var(--p-border); --color-stone-300: var(--p-border);
+  --color-slate-400: var(--p-muted); --color-gray-400: var(--p-muted);
+  --color-zinc-400: var(--p-muted); --color-neutral-400: var(--p-muted); --color-stone-400: var(--p-muted);
+  --color-slate-500: var(--p-muted); --color-gray-500: var(--p-muted);
+  --color-zinc-500: var(--p-muted); --color-neutral-500: var(--p-muted); --color-stone-500: var(--p-muted);
+  --color-slate-600: var(--p-body); --color-gray-600: var(--p-body);
+  --color-zinc-600: var(--p-body); --color-neutral-600: var(--p-body); --color-stone-600: var(--p-body);
+  --color-slate-700: var(--p-body); --color-gray-700: var(--p-body);
+  --color-zinc-700: var(--p-body); --color-neutral-700: var(--p-body); --color-stone-700: var(--p-body);
+  --color-slate-800: var(--p-heading); --color-gray-800: var(--p-heading);
+  --color-zinc-800: var(--p-heading); --color-neutral-800: var(--p-heading); --color-stone-800: var(--p-heading);
+  --color-slate-900: var(--p-heading); --color-gray-900: var(--p-heading);
+  --color-zinc-900: var(--p-heading); --color-neutral-900: var(--p-heading); --color-stone-900: var(--p-heading);
+  --color-slate-950: var(--p-bg);    --color-gray-950: var(--p-bg);
+  --color-zinc-950: var(--p-bg);     --color-neutral-950: var(--p-bg);    --color-stone-950: var(--p-bg);
+
+  /* brand hue families — structure/link ramp */
+  --color-blue-50: var(--p-secondary);    --color-indigo-50: var(--p-secondary);   --color-violet-50: var(--p-secondary);
+  --color-blue-100: var(--p-secondary);  --color-indigo-100: var(--p-secondary); --color-violet-100: var(--p-secondary);
+  --color-blue-200: var(--p-border);     --color-indigo-200: var(--p-border);    --color-violet-200: var(--p-border);
+  --color-blue-300: var(--p-border);     --color-indigo-300: var(--p-border);    --color-violet-300: var(--p-border);
+  --color-blue-400: var(--p-link);       --color-indigo-400: var(--p-link);      --color-violet-400: var(--p-link);
+  --color-blue-500: var(--p-link);       --color-indigo-500: var(--p-link);      --color-violet-500: var(--p-link);
+  --color-blue-600: var(--p-link);       --color-indigo-600: var(--p-link);      --color-violet-600: var(--p-link);
+  --color-blue-700: var(--p-link);       --color-indigo-700: var(--p-link);      --color-violet-700: var(--p-link);
+  --color-blue-800: var(--p-link);       --color-indigo-800: var(--p-link);      --color-violet-800: var(--p-link);
+  --color-blue-900: var(--p-link);       --color-indigo-900: var(--p-link);      --color-violet-900: var(--p-link);
+
+  /* status hue tints — themed neutrals so chips/toasts stay pattern-native;
+     the 500/600/700 text+borders keep their semantic hue in both patterns */
+  --color-red-50: var(--p-bg-muted);      --color-rose-50: var(--p-bg-muted);
+  --color-emerald-50: var(--p-bg-muted);  --color-green-50: var(--p-bg-muted);
+  --color-amber-50: var(--p-bg-muted);    --color-yellow-50: var(--p-bg-muted);
+  --color-orange-50: var(--p-bg-muted);   --color-teal-50: var(--p-bg-muted);
+  --color-cyan-50: var(--p-bg-muted);     --color-sky-50: var(--p-bg-muted);
+  --color-pink-50: var(--p-bg-muted);     --color-purple-50: var(--p-bg-muted);
+  --color-lime-50: var(--p-bg-muted);     --color-fuchsia-50: var(--p-bg-muted);
+  --color-red-100: var(--p-bg-muted);     --color-rose-100: var(--p-bg-muted);
+  --color-emerald-100: var(--p-bg-muted); --color-green-100: var(--p-bg-muted);
+  --color-amber-100: var(--p-bg-muted);   --color-yellow-100: var(--p-bg-muted);
+  --color-orange-100: var(--p-bg-muted);  --color-teal-100: var(--p-bg-muted);
+  --color-cyan-100: var(--p-bg-muted);    --color-sky-100: var(--p-bg-muted);
+  --color-red-200: var(--p-border);       --color-rose-200: var(--p-border);
+  --color-emerald-200: var(--p-border);   --color-green-200: var(--p-border);
+  --color-amber-200: var(--p-border);     --color-yellow-200: var(--p-border);
+  --color-orange-200: var(--p-border);    --color-teal-200: var(--p-border);
+  --color-red-300: var(--p-border);       --color-rose-300: var(--p-border);
+  --color-emerald-300: var(--p-border);   --color-green-300: var(--p-border);
 }
 
+:root {
+  /* ═══════════════════════════════════════════════════════════════
+     PATTERN 1 — LIGHT MODE  (Cloud White · Cobalt · Sunshine)
+     60% Cloud White  #F7F8FA  → backgrounds
+     30% Cobalt       #1A3A6B  → structure: nav, headings, badges
+     10% Sunshine     #F5C518  → accent: CTA buttons only
+  ═══════════════════════════════════════════════════════════════ */
+
+  /* Palette primitives */
+  --p-bg:             #F7F8FA;   /* 60% — page fill */
+  --p-bg-card:        #FFFFFF;   /* 60% — card surfaces */
+  --p-bg-surface:     #FFFFFF;   /* 60% — nav, footer, sections */
+  --p-bg-muted:       #EEF1F7;   /* 60% — icon wrappers */
+  --p-structure:      #1A3A6B;   /* 30% — headings, nav text, badges bg */
+  --p-structure-mid:  #22488A;   /* 30% — mid-cobalt for pills */
+  --p-structure-pale: #E8EFFE;   /* 30% — badge text bg tint */
+  --p-structure-text: #FFFFFF;   /* 30% — text on structure bg */
+  --p-heading:        #1A3A6B;   /* 30% — headings (Pattern 1) */
+  --p-link:           #1A3A6B;   /* 30% — inline links */
+  --p-link-hover:     #22488A;
+  --p-accent:         #F5C518;   /* 10% — all CTA buttons */
+  --p-accent-hover:   #F0B800;
+  --p-accent-text:    #0D1A30;   /* text ON the accent button */
+  --p-accent-glow:    rgba(245,197,24,.35);
+  --p-body:           #1E2A3A;   /* primary body text */
+  --p-muted:          #5F7490;   /* secondary / muted text */
+  --p-border:         #DDE3ED;
+  --p-input-bg:       #F7F8FA;
+  --p-announcement-bg: #1A3A6B;
+  --p-announcement-pill: #22488A;
+  --p-announcement-text: #C8D8FF;
+  --p-announcement-muted: #8BAAD4;
+  --p-cta-banner-bg:  #1A3A6B;   /* bottom hero CTA section */
+  --p-cta-banner-border: #22488A;
+  --p-cta-banner-text: #FFFFFF;
+  --p-cta-banner-sub:  #8BAAD4;
+  --p-cta-pill-bg:    rgba(255,255,255,.1);
+  --p-cta-pill-border: rgba(255,255,255,.2);
+  --p-cta-pill-text:  #E8EFFE;
+  --p-nav-dot-inactive: #DDE3ED;
+  --p-search-bg:      #F3F4F6;
+  --p-search-border:  #DDE3ED;
+  --p-search-text:    #1E2A3A;
+  --p-search-placeholder: #9BA8BC;
+  --p-dropdown-bg:    #FFFFFF;
+  --p-dropdown-border: #DDE3ED;
+  --p-dropdown-item:  #374151;
+  --p-dropdown-hover-bg: #F7F8FA;
+  --p-toggle-track:   #DDE3ED;
+
+  /* shadcn tokens */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --background:            #F7F8FA;
+  --foreground:            #1A3A6B;
+  --card:                  #FFFFFF;
+  --card-foreground:       #1E2A3A;
+  --popover:               #FFFFFF;
+  --popover-foreground:    #1E2A3A;
+  --primary:               #F5C518;
+  --primary-foreground:    #0D1A30;
+  --secondary:             #E8EFFE;
+  --secondary-foreground:  #1A3A6B;
+  --muted:                 #EEF1F7;
+  --muted-foreground:      #5F7490;
+  --accent:                #F5C518;
+  --accent-foreground:     #0D1A30;
+  --destructive:           oklch(0.577 0.245 27.325);
+  --border:                #DDE3ED;
+  --input:                 #DDE3ED;
+  --ring:                  #F5C518;
+  --chart-1: #F5C518; --chart-2: #1A3A6B; --chart-3: #22488A; --chart-4: #5F7490; --chart-5: #DDE3ED;
+  --radius: 0.625rem;
+  --sidebar: #FFFFFF; --sidebar-foreground: #1A3A6B; --sidebar-primary: #1A3A6B;
+  --sidebar-primary-foreground: #FFFFFF; --sidebar-accent: #E8EFFE;
+  --sidebar-accent-foreground: #1A3A6B; --sidebar-border: #DDE3ED; --sidebar-ring: #F5C518;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PATTERN 2 — DARK MODE  (Charcoal · Sage · Tangerine)
+   60% Charcoal  #1C1F22  → backgrounds
+   30% Sage      #4A6C5A  → structure: nav, headings, badges
+   10% Tangerine #FF6B35  → accent: CTA buttons only
+═══════════════════════════════════════════════════════════════ */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --p-bg:             #1C1F22;
+  --p-bg-card:        #23272B;
+  --p-bg-surface:     #23272B;
+  --p-bg-muted:       #2E3338;
+  --p-structure:      #4A6C5A;
+  --p-structure-mid:  #5A8A6E;
+  --p-structure-pale: #D4EDDA;
+  --p-structure-text: #FFFFFF;
+  --p-heading:        #7EBD98;   /* 30% — headings (Pattern 2) */
+  --p-link:           #7EBD98;
+  --p-link-hover:     #5A8A6E;
+  --p-accent:         #FF6B35;
+  --p-accent-hover:   #E85D2A;
+  --p-accent-text:    #FFFFFF;
+  --p-accent-glow:    rgba(255,107,53,.35);
+  --p-body:           #C8D8C8;
+  --p-muted:          #7E8F88;
+  --p-border:         #2E3338;
+  --p-input-bg:       #1C1F22;
+  --p-announcement-bg: #23272B;
+  --p-announcement-pill: #4A6C5A;
+  --p-announcement-text: #C8D8C8;
+  --p-announcement-muted: #7EBD98;
+  --p-cta-banner-bg:  #23272B;
+  --p-cta-banner-border: #2E3338;
+  --p-cta-banner-text: #C8D8C8;
+  --p-cta-banner-sub:  #7E8F88;
+  --p-cta-pill-bg:    #1C1F22;
+  --p-cta-pill-border: #2E3338;
+  --p-cta-pill-text:  #7EBD98;
+  --p-nav-dot-inactive: #2E3338;
+  --p-search-bg:      #2E3338;
+  --p-search-border:  #3A4048;
+  --p-search-text:    #C8D8C8;
+  --p-search-placeholder: #7E8F88;
+  --p-dropdown-bg:    #23272B;
+  --p-dropdown-border: #2E3338;
+  --p-dropdown-item:  #C8D8C8;
+  --p-dropdown-hover-bg: #2E3338;
+  --p-toggle-track:   #4A6C5A;
+
+  /* shadcn tokens */
+  --background: #1C1F22; --foreground: #C8D8C8;
+  --card: #23272B; --card-foreground: #C8D8C8;
+  --popover: #23272B; --popover-foreground: #C8D8C8;
+  --primary: #FF6B35; --primary-foreground: #FFFFFF;
+  --secondary: #2E3338; --secondary-foreground: #C8D8C8;
+  --muted: #2E3338; --muted-foreground: #7E8F88;
+  --accent: #FF6B35; --accent-foreground: #FFFFFF;
   --destructive: oklch(0.396 0.141 25.723);
-  --border: oklch(0.269 0 0);
-  --input: oklch(0.269 0 0);
-  --ring: oklch(0.439 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.269 0 0);
-  --sidebar-ring: oklch(0.439 0 0);
+  --border: #2E3338; --input: #2E3338; --ring: #FF6B35;
+  --chart-1: #FF6B35; --chart-2: #7EBD98; --chart-3: #4A6C5A; --chart-4: #C8D8C8; --chart-5: #2E3338;
+  --sidebar: #23272B; --sidebar-foreground: #C8D8C8; --sidebar-primary: #FF6B35;
+  --sidebar-primary-foreground: #FFFFFF; --sidebar-accent: #2E3338;
+  --sidebar-accent-foreground: #C8D8C8; --sidebar-border: #2E3338; --sidebar-ring: #FF6B35;
 }
 
 @layer base {
-  * {
-    border-color: var(--border);
-  }
-  html {
-    scroll-behavior: smooth;
-    overflow-x: hidden;
-  }
+  * { border-color: var(--border); }
+  html { scroll-behavior: smooth; overflow-x: hidden; color-scheme: light; }
+  html.dark { color-scheme: dark; }
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: var(--foreground);
+    background-color: var(--p-bg);
+    color: var(--p-body);
     letter-spacing: -0.011em;
     overflow-x: hidden;
     width: 100%;
@@ -139,7 +277,7 @@
     letter-spacing: -0.025em;
   }
   *:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid var(--p-accent);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -243,12 +381,10 @@ main {
 
 /* ── Pulse glow on stat cards ── */
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); }
-  50%       { box-shadow: 0 0 18px 4px rgba(59,130,246,0.18); }
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50%       { box-shadow: 0 0 18px 4px var(--p-accent-glow); }
 }
-.stat-card-glow {
-  animation: pulseGlow 3.5s ease-in-out infinite;
-}
+.stat-card-glow { animation: pulseGlow 3.5s ease-in-out infinite; }
 
 /* ── Float animation for hero right panel ── */
 @keyframes floatY {
@@ -265,7 +401,7 @@ main {
   to   { background-position: 200% 0; }
 }
 .shimmer {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, var(--p-bg-muted) 25%, var(--p-border) 50%, var(--p-bg-muted) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }

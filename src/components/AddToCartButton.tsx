@@ -68,8 +68,8 @@ export default function AddToCartButton({
       disabled={loading || disabled}
       className={`flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-[10px] sm:text-sm font-medium transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed touch-target ${
         added
-          ? 'bg-green-600 hover:bg-green-700 text-white'
-          : 'bg-blue-600 hover:bg-blue-700 text-white'
+          ? 'bg-green-600 hover:bg-green-700 text-[var(--p-structure-text)]'
+          : 'bg-[var(--p-accent)] hover:bg-[var(--p-accent-hover)] text-[var(--p-accent-text)]'
       } ${className}`}
     >
       {loading ? (

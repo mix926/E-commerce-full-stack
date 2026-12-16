@@ -53,17 +53,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={t.id}
             className={`pointer-events-auto flex items-center justify-between p-4 rounded-xl shadow-lg border text-sm transition-all duration-300 animate-in fade-in slide-in-from-bottom-5 ${
               t.type === 'success'
-                ? 'bg-white border-green-200 text-gray-900 ring-1 ring-green-500/20'
+                ? 'bg-white border-green-200 text-[var(--p-heading)] ring-1 ring-green-500/20'
                 : t.type === 'error'
-                ? 'bg-white border-red-200 text-gray-900 ring-1 ring-red-500/20'
-                : 'bg-white border-blue-200 text-gray-900 ring-1 ring-blue-500/20'
+                ? 'bg-white border-red-200 text-[var(--p-heading)] ring-1 ring-red-500/20'
+                : 'bg-white border-blue-200 text-[var(--p-heading)] ring-1 ring-ring/20'
             }`}
           >
             <div className="flex items-center gap-3">
               {t.type === 'success' && <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />}
               {t.type === 'error' && <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />}
               {t.type === 'info' && <Info className="w-5 h-5 text-blue-600 shrink-0" />}
-              <span className="font-medium text-gray-800">{t.message}</span>
+              <span className="font-medium text-[var(--p-heading)]">{t.message}</span>
             </div>
             <button
               onClick={() => removeToast(t.id)}

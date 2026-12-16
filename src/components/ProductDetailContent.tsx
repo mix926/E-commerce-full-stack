@@ -27,7 +27,7 @@ function SizePicker({ sizes }: { sizes: string[] }) {
           <button key={s} type="button" onClick={() => setSelected(s === selected ? null : s)}
             className={`min-w-[48px] px-4 py-2.5 rounded-lg text-sm font-bold border-2 transition-all hover:scale-105 active:scale-95 ${
               selected === s
-                ? 'bg-blue-600 text-white border-blue-600 shadow-lg shadow-blue-600/30'
+                ? 'bg-[var(--p-accent)] text-[var(--p-accent-text)] border-blue-600 shadow-lg shadow-blue-600/30'
                 : 'bg-white text-slate-700 border-slate-300 hover:border-blue-400 hover:bg-slate-50'
             }`}>
             {s}
@@ -72,11 +72,11 @@ function ColorPicker({
           return (
             <button key={c} type="button" title={c} onClick={() => handleClick(c, idx)}
               className={`w-10 h-10 rounded-full border-3 transition-all hover:scale-120 active:scale-95 shadow-sm ${
-                selected === c ? 'border-blue-600 scale-110 shadow-lg shadow-blue-600/40 ring-2 ring-blue-600/20' : 'border-slate-300 hover:border-slate-400'
+                selected === c ? 'border-blue-600 scale-110 shadow-lg shadow-blue-600/40 ring-2 ring-ring/20' : 'border-slate-300 hover:border-slate-400'
               }`}
               style={{ background: hex }}>
               {selected === c && (
-                <span className="flex items-center justify-center w-full h-full text-white text-base font-black" style={{ textShadow: '0 2px 4px rgba(0,0,0,.3)' }}>✓</span>
+                <span className="flex items-center justify-center w-full h-full text-[var(--p-structure-text)] text-base font-black" style={{ textShadow: '0 2px 4px rgba(0,0,0,.3)' }}>✓</span>
               )}
             </button>
           );
@@ -122,7 +122,7 @@ function StarRating({ rating, size = 'md' }: { rating: number; size?: 'sm' | 'md
         <Star
           key={star}
           className={`${sz} ${
-            star <= Math.round(rating) ? 'fill-amber-400 text-amber-400' : 'fill-slate-300 text-slate-300'
+            star <= Math.round(rating) ? 'fill-amber-400 text-amber-400' : 'fill-[var(--p-border)] text-[var(--p-muted)]'
           }`}
         />
       ))}
@@ -179,7 +179,7 @@ export default function ProductDetailContent({
             {getCategoryLabel(product.category)}
           </Link>
           <span className="text-slate-400">/</span>
-          <span className="text-slate-900 font-bold truncate max-w-[300px]">{product.name}</span>
+          <span className="text-[var(--p-heading)] font-bold truncate max-w-[300px]">{product.name}</span>
         </nav>
 
         {/* Main Product Section */}
@@ -202,7 +202,7 @@ export default function ProductDetailContent({
               <div className="absolute inset-0 pointer-events-none bg-gradient-to-br from-white/10 via-transparent to-transparent" />
               {product.stock === 0 && (
                 <div className="absolute inset-0 bg-black/60 flex items-center justify-center backdrop-blur-sm">
-                  <span className="bg-red-600 text-white font-black text-lg px-8 py-3 rounded-2xl shadow-2xl">
+                  <span className="bg-red-600 text-[var(--p-structure-text)] font-black text-lg px-8 py-3 rounded-2xl shadow-2xl">
                     {t('product.outOfStock')}
                   </span>
                 </div>
@@ -218,7 +218,7 @@ export default function ProductDetailContent({
               )}
               {/* Image counter badge */}
               {gallery.length > 1 && (
-                <span className="absolute top-4 left-4 bg-black/50 text-white text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur">
+                <span className="absolute top-4 left-4 bg-black/50 text-[var(--p-structure-text)] text-xs font-bold px-2.5 py-1 rounded-full backdrop-blur">
                   {activeIdx + 1} / {gallery.length}
                 </span>
               )}
@@ -250,18 +250,18 @@ export default function ProductDetailContent({
             <span className="text-xs font-black text-blue-600 uppercase tracking-wider mb-3">
               {getCategoryLabel(product.category)}
             </span>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 mb-4 leading-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-[var(--p-heading)] mb-4 leading-tight">
               {product.name}
             </h1>
 
             {/* Rating */}
             <div className="flex items-center gap-4 mb-6 pb-6 border-b-2 border-slate-200">
               <StarRating rating={product.rating} size="lg" />
-              <span className="text-2xl font-black text-slate-900">{product.rating.toFixed(1)}</span>
+              <span className="text-2xl font-black text-[var(--p-heading)]">{product.rating.toFixed(1)}</span>
               <span className="text-slate-600 font-medium">({product.reviews.length} {t('product.reviews')})</span>
             </div>
 
-            <p className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 mb-6">
+            <p className="text-2xl sm:text-3xl md:text-4xl font-black text-[var(--p-heading)] mb-6">
               ${product.price.toFixed(2)}
             </p>
 
@@ -351,14 +351,14 @@ export default function ProductDetailContent({
 
         {/* Reviews Section */}
         <section className="mb-24">
-          <h2 className="text-3xl font-black text-slate-900 mb-10">
+          <h2 className="text-3xl font-black text-[var(--p-heading)] mb-10">
             Customer Reviews <span className="text-slate-400 font-bold">({product.reviews.length})</span>
           </h2>
 
           {/* Write a Review */}
           {isSignedIn && !userHasReviewed && (
             <div className="bg-white border-2 border-slate-200 rounded-2xl p-8 mb-10 shadow-lg">
-              <h3 className="text-lg font-black text-slate-900 mb-6">{t('product.writeReview')}</h3>
+              <h3 className="text-lg font-black text-[var(--p-heading)] mb-6">{t('product.writeReview')}</h3>
               <form action={submitReview} className="space-y-6">
                 <input type="hidden" name="productId" value={product.id} />
                 <div>
@@ -366,7 +366,7 @@ export default function ProductDetailContent({
                   <select
                     name="rating"
                     required
-                    className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white font-medium"
+                    className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-blue-500 bg-white font-medium"
                   >
                     <option value="">{t('product.selectRating')}</option>
                     <option value="5">⭐⭐⭐⭐⭐ {t('product.star5')}</option>
@@ -383,12 +383,12 @@ export default function ProductDetailContent({
                     required
                     rows={5}
                     placeholder={t('product.commentPlaceholder')}
-                    className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none font-medium"
+                    className="w-full border-2 border-slate-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring focus:border-blue-500 resize-none font-medium"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-8 py-3 rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-600/30 hover:-translate-y-1 active:scale-95"
+                  className="bg-[var(--p-accent)] hover:bg-[var(--p-accent-hover)] text-[var(--p-accent-text)] px-8 py-3 rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-600/30 hover:-translate-y-1 active:scale-95"
                 >
                   {t('product.submitReview')}
                 </button>
@@ -421,7 +421,7 @@ export default function ProductDetailContent({
                 <div key={review.id} className="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all" style={{ animation: `fadeIn .4s cubic-bezier(.22,1,.36,1) ${idx * 80}ms both` }}>
                   <div className="flex items-start justify-between mb-4">
                     <div>
-                      <div className="font-black text-slate-900 text-base">
+                      <div className="font-black text-[var(--p-heading)] text-base">
                         {review.user.name || review.user.email.split('@')[0]}
                       </div>
                       <div className="text-xs text-slate-500 mt-1 font-medium">
@@ -442,7 +442,7 @@ export default function ProductDetailContent({
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <section className="mb-12">
-            <h2 className="text-3xl font-black text-slate-900 mb-10">Related Products</h2>
+            <h2 className="text-3xl font-black text-[var(--p-heading)] mb-10">Related Products</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {relatedProducts.map((related, idx) => (
                 <Link
@@ -459,7 +459,7 @@ export default function ProductDetailContent({
                     />
                   </div>
                   <div className="p-4">
-                    <p className="text-sm font-bold text-slate-900 line-clamp-2 mb-2">{related.name}</p>
+                    <p className="text-sm font-bold text-[var(--p-heading)] line-clamp-2 mb-2">{related.name}</p>
                     <div className="flex items-center justify-between">
                       <p className="text-lg font-black text-blue-600">${related.price.toFixed(2)}</p>
                       <div className="flex items-center gap-1">
@@ -480,7 +480,7 @@ export default function ProductDetailContent({
         <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowZoom(false)}>
           <button
             onClick={() => setShowZoom(false)}
-            className="absolute top-4 right-4 text-white text-3xl font-black hover:scale-110 transition-transform bg-black/50 rounded-full w-10 h-10 flex items-center justify-center"
+            className="absolute top-4 right-4 text-[var(--p-structure-text)] text-3xl font-black hover:scale-110 transition-transform bg-black/50 rounded-full w-10 h-10 flex items-center justify-center"
           >
             ×
           </button>

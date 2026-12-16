@@ -33,26 +33,26 @@ export default function UserMenu({ name, email, role }: UserMenuProps) {
     <div className="relative" ref={menuRef}>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+        className="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors p-2 rounded-lg hover:bg-gray-100"
       >
         <User className="w-5 h-5" />
         <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-1 w-56 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl shadow-lg z-50">
+        <div className="absolute right-0 mt-1 w-56 bg-white border border-gray-200 rounded-xl shadow-lg z-50">
           <div className="py-1">
             {/* User info */}
-            <div className="px-4 py-2.5 border-b border-gray-100 dark:border-gray-800">
-              <p className="text-xs text-gray-400 dark:text-gray-500">Signed in as</p>
-              <p className="text-sm font-bold text-gray-800 dark:text-gray-100 truncate">{email}</p>
+            <div className="px-4 py-2.5 border-b border-gray-100">
+              <p className="text-xs text-gray-400">Signed in as</p>
+              <p className="text-sm font-bold text-[var(--p-heading)] truncate">{email}</p>
             </div>
 
             {role === 'admin' && (
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+                className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600"
               >
                 <LayoutDashboard className="w-4 h-4" />
                 Admin Dashboard
@@ -61,7 +61,7 @@ export default function UserMenu({ name, email, role }: UserMenuProps) {
             <Link
               href="/orders"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600"
             >
               <Package className="w-4 h-4" />
               My Orders
@@ -69,7 +69,7 @@ export default function UserMenu({ name, email, role }: UserMenuProps) {
             <Link
               href="/wishlist"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-rose-600 dark:hover:text-rose-400"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-rose-600"
             >
               <Heart className="w-4 h-4 text-rose-500" />
               My Wishlist
@@ -77,35 +77,35 @@ export default function UserMenu({ name, email, role }: UserMenuProps) {
             <Link
               href="/profile"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-blue-600 dark:hover:text-blue-400"
+              className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600"
             >
               <User className="w-4 h-4" />
               Profile
             </Link>
 
-            <hr className="my-1 border-gray-100 dark:border-gray-800" />
+            <hr className="my-1 border-gray-100" />
 
             {/* Theme toggle */}
             <button
               onClick={toggleTheme}
-              className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+              className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
               <span className="flex items-center gap-2">
-                {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
+                {isDark ? <Sun className="w-4 h-4 text-[var(--p-accent)]" /> : <Moon className="w-4 h-4 text-[var(--p-link)]" />}
                 {isDark ? 'Light Mode' : 'Dark Mode'}
               </span>
               {/* Visual toggle pill */}
-              <span className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${isDark ? 'bg-indigo-600' : 'bg-gray-200'}`}>
-                <span className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform duration-200 ${isDark ? 'translate-x-4' : 'translate-x-0'}`} />
+              <span className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${isDark ? 'bg-[var(--p-accent)]' : 'bg-[var(--p-toggle-track)]'}`}>
+                <span className={`inline-block h-4 w-4 transform rounded-full bg-[var(--p-structure-text)] shadow transition-transform duration-200 ${isDark ? 'translate-x-4' : 'translate-x-0'}`} />
               </span>
             </button>
 
-            <hr className="my-1 border-gray-100 dark:border-gray-800" />
+            <hr className="my-1 border-gray-100" />
 
             <form action={logoutUser}>
               <button
                 type="submit"
-                className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
               >
                 <LogOut className="w-4 h-4" />
                 Sign Out

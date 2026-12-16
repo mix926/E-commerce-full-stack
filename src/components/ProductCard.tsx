@@ -21,7 +21,7 @@ function StarRating({ rating }: { rating: number }) {
           className={`w-3 h-3 ${
             star <= Math.round(rating)
               ? 'fill-amber-400 text-amber-400'
-              : 'fill-gray-200 text-gray-200'
+              : 'fill-gray-200 text-[var(--p-structure-text)]'
           }`}
         />
       ))}
@@ -44,9 +44,11 @@ export default function ProductCard({ product, categoryTranslations = {} }: Prod
   }
 
   return (
-    <div className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group h-full">
+    <div className="rounded-2xl overflow-hidden border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group h-full"
+      style={{ background: 'var(--p-bg-card)', borderColor: 'var(--p-border)' }}>
       {/* Image */}
-      <div className="relative aspect-square w-full bg-gray-50 overflow-hidden flex-shrink-0">
+      <div className="relative aspect-square w-full overflow-hidden flex-shrink-0"
+        style={{ background: 'var(--p-bg)' }}>
         <Link href={`/products/${product.id}`} className="block w-full h-full">
           <img
             src={product.image}
@@ -55,17 +57,16 @@ export default function ProductCard({ product, categoryTranslations = {} }: Prod
           />
         </Link>
 
-        {/* Gradient overlay on hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
         {/* Stock Badge */}
         {product.stock <= 10 && product.stock > 0 && (
-          <span className="absolute top-2 sm:top-2.5 left-2 sm:left-2.5 bg-amber-500 text-white text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow">
+          <span className="absolute top-2 sm:top-2.5 left-2 sm:left-2.5 bg-amber-500 text-[var(--p-structure-text)] text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow">
             {t('product.only')} {product.stock} {t('product.leftInStock')}
           </span>
         )}
         {product.stock === 0 && (
-          <span className="absolute top-2 sm:top-2.5 left-2 sm:left-2.5 bg-red-500 text-white text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow">
+          <span className="absolute top-2 sm:top-2.5 left-2 sm:left-2.5 bg-red-500 text-[var(--p-structure-text)] text-[10px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full shadow">
             {t('product.outOfStock')}
           </span>
         )}
@@ -91,7 +92,9 @@ export default function ProductCard({ product, categoryTranslations = {} }: Prod
       <div className="p-3 sm:p-4 flex flex-col flex-grow">
         {/* Category + Rating row */}
         <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-[9px] sm:text-[10px] font-bold text-blue-600 uppercase tracking-widest bg-blue-50 px-1.5 sm:px-2 py-0.5 rounded-full truncate">
+          {/* 30% cobalt: category badge */}
+          <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-1.5 sm:px-2 py-0.5 rounded-full truncate"
+            style={{ background: 'var(--p-structure)', color: 'var(--p-structure-pale)' }}>
             {getCategoryLabel(product.category)}
           </span>
           <StarRating rating={product.rating} />
@@ -99,25 +102,28 @@ export default function ProductCard({ product, categoryTranslations = {} }: Prod
 
         {/* Name */}
         <Link href={`/products/${product.id}`}>
-          <h3 className="text-xs sm:text-sm font-bold text-gray-900 mb-1.5 hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
+          <h3 className="text-xs sm:text-sm font-bold mb-1.5 hover:opacity-70 transition-opacity line-clamp-2 leading-snug"
+            style={{ color: 'var(--p-body)' }}>
             {product.name}
           </h3>
         </Link>
 
         {/* Description */}
-        <p className="text-[11px] sm:text-xs text-gray-400 line-clamp-2 mb-3 flex-grow leading-relaxed">
+        <p className="text-[11px] sm:text-xs line-clamp-2 mb-3 flex-grow leading-relaxed"
+          style={{ color: 'var(--p-muted)' }}>
           {product.description}
         </p>
 
         {/* Price + Cart */}
-        <div className="mt-auto pt-2 sm:pt-3 border-t border-gray-100">
+        <div className="mt-auto pt-2 sm:pt-3" style={{ borderTop: '1px solid #DDE3ED' }}>
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wider">{t('product.price')}</p>
-              <p className="text-base sm:text-lg font-extrabold text-gray-900 leading-none">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-wider" style={{ color: 'var(--p-muted)' }}>{t('product.price')}</p>
+              <p className="text-base sm:text-lg font-extrabold leading-none" style={{ color: 'var(--p-structure)' }}>
                 ${product.price.toFixed(2)}
               </p>
             </div>
+            {/* 10% sunshine: Add to Cart — picks up --primary from CSS token */}
             <AddToCartButton
               productId={product.id}
               productName={product.name}

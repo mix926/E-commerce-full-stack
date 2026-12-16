@@ -1,7 +1,9 @@
 'use client';
 
 import { useTransition, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { createProduct } from '@/actions/admin';
+import { isNextRedirect } from '@/lib/nextRedirect';
 import { extractPinterestImage } from '@/actions/image';
 import { PlusCircle, Tag, Ruler, Palette, Star, Loader2, Globe, Images, X } from 'lucide-react';
 
@@ -24,6 +26,7 @@ const MAX_IMAGES = 6;
 interface NewProductFormProps { categories: string[]; }
 
 export default function NewProductForm({ categories }: NewProductFormProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [useCustomCategory, setUseCustomCategory] = useState(false);
   const [selectedCategory, setSelectedCategory]   = useState('');
@@ -127,10 +130,17 @@ export default function NewProductForm({ categories }: NewProductFormProps) {
     const allImages = [imageUrl, ...extraImages].filter(u => u.trim());
     formData.set('images', allImages.join(','));
 
-    startTransition(async () => { await createProduct(formData); });
+    startTransition(async () => {
+      try {
+        await createProduct(formData);
+        router.push('/admin/products');
+      } catch (error) {
+        if (!isNextRedirect(error)) console.error('Create product failed:', error);
+      }
+    });
   }
 
-  const input = 'border border-gray-200 rounded-xl px-4 py-2.5 w-full text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white shadow-sm';
+  const input = 'border border-gray-200 rounded-xl px-4 py-2.5 w-full text-sm focus:outline-none focus:ring-2 focus:ring-ring bg-white shadow-sm';
   const label = 'block text-sm font-semibold text-gray-700 mb-1.5';
 
   return (
@@ -247,7 +257,7 @@ export default function NewProductForm({ categories }: NewProductFormProps) {
               {categories.map(cat => (
                 <button key={cat} type="button" onClick={() => setSelectedCategory(cat)}
                   className={`px-2.5 py-1 rounded-full text-xs font-semibold border transition-all ${
-                    selectedCategory === cat ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300 hover:text-indigo-600'}`}>
+                    selectedCategory === cat ? 'bg-[var(--p-accent)] text-[var(--p-accent-text)] border-indigo-600' : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300 hover:text-indigo-600'}`}>
                   {cat}
                 </button>
               ))}
@@ -294,7 +304,7 @@ export default function NewProductForm({ categories }: NewProductFormProps) {
                   value={categoryTranslation}
                   onChange={e => setCategoryTranslation(e.target.value)}
                   placeholder="បញ្ចូលឈ្មោះប្រភេទជាភាសាខ្មែរ"
-                  className="w-full bg-white border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-white border border-blue-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 />
                 <p className="text-[10px] text-blue-500 mt-1.5">Edit this field or click Auto-translate to generate.</p>
               </div>
@@ -315,7 +325,7 @@ export default function NewProductForm({ categories }: NewProductFormProps) {
           {PRESET_SIZES.map(s => (
             <button key={s} type="button" onClick={() => toggleSize(s)}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
-                selectedSizes.includes(s) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300'}`}>
+                selectedSizes.includes(s) ? 'bg-[var(--p-accent)] text-[var(--p-accent-text)] border-indigo-600' : 'bg-white text-gray-600 border-gray-200 hover:border-indigo-300'}`}>
               {s}
             </button>
           ))}
@@ -341,7 +351,7 @@ export default function NewProductForm({ categories }: NewProductFormProps) {
                 selectedColors.includes(c.name) ? 'border-indigo-600 scale-110 shadow-md' : 'border-transparent hover:border-gray-300'}`}
               style={{ background: c.hex }}>
               {selectedColors.includes(c.name) && (
-                <span className="flex items-center justify-center w-full h-full text-white text-xs font-black">✓</span>
+                <span className="flex items-center justify-center w-full h-full text-[var(--p-structure-text)] text-xs font-black">✓</span>
               )}
             </button>
           ))}
@@ -356,7 +366,7 @@ export default function NewProductForm({ categories }: NewProductFormProps) {
         <div className="flex items-center gap-2">
           <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
           <div>
-            <p className="text-sm font-bold text-gray-900">Featured Product</p>
+            <p className="text-sm font-bold text-[var(--p-heading)]">Featured Product</p>
             <p className="text-xs text-gray-400">Show in homepage Top Rated section</p>
           </div>
         </div>
@@ -368,8 +378,8 @@ export default function NewProductForm({ categories }: NewProductFormProps) {
 
       <button type="submit"
         disabled={isPending || !imageUrl || (!useCustomCategory && !selectedCategory) || (useCustomCategory && !customCategory.trim())}
-        className="w-full py-3 rounded-xl font-black text-sm text-white transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-        style={{ background: 'linear-gradient(135deg,#6366f1,#8b5cf6)', boxShadow: '0 6px 20px rgba(99,102,241,.3)' }}>
+        className="w-full py-3 rounded-xl font-black text-sm text-[var(--p-accent-text)] transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+        style={{ background: 'var(--p-accent)', boxShadow: '0 6px 20px var(--p-accent-glow)' }}>
         {isPending ? 'Creating Product…' : 'Create Product'}
       </button>
     </form>

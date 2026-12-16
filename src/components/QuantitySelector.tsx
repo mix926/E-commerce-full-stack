@@ -73,7 +73,7 @@ export default function QuantitySelector({
           >
             <Minus className="w-4 h-4 text-gray-600" />
           </button>
-          <span className="px-3 sm:px-4 py-2 font-bold text-gray-900 min-w-[2.5rem] sm:min-w-[3rem] text-center bg-white text-sm sm:text-base">
+          <span className="px-3 sm:px-4 py-2 font-bold text-[var(--p-heading)] min-w-[2.5rem] sm:min-w-[3rem] text-center bg-white text-sm sm:text-base">
             {quantity}
           </span>
           <button
@@ -96,8 +96,8 @@ export default function QuantitySelector({
         disabled={loading}
         className={`flex items-center justify-center gap-2 py-3 sm:py-3.5 px-4 sm:px-6 rounded-xl font-bold text-xs sm:text-base transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed shadow-sm touch-target ${
           added
-            ? 'bg-green-600 hover:bg-green-700 text-white'
-            : 'bg-blue-600 hover:bg-blue-700 text-white'
+            ? 'bg-green-600 hover:bg-green-700 text-[var(--p-structure-text)]'
+            : 'bg-[var(--p-accent)] hover:bg-[var(--p-accent-hover)] text-[var(--p-accent-text)]'
         }`}
       >
         {loading ? (

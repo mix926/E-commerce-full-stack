@@ -24,7 +24,7 @@ export default function AdminUsersContent({ users }: { users: User[] }) {
       label: 'Full Name',
       sortable: true,
       render: (value: string | null) => (
-        <span className="font-semibold text-gray-900">{value || '—'}</span>
+        <span className="font-semibold text-[var(--p-heading)]">{value || '—'}</span>
       ),
     },
     {
@@ -53,7 +53,7 @@ export default function AdminUsersContent({ users }: { users: User[] }) {
       render: (value: number) => (
         <div className="flex items-center gap-2">
           <ShoppingBag className="w-4 h-4 text-gray-400" />
-          <span className="font-semibold text-gray-900">{value}</span>
+          <span className="font-semibold text-[var(--p-heading)]">{value}</span>
         </div>
       ),
     },
@@ -86,7 +86,7 @@ export default function AdminUsersContent({ users }: { users: User[] }) {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide">Total Users</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{users.length}</p>
+                <p className="text-2xl font-bold text-[var(--p-heading)] mt-1">{users.length}</p>
               </div>
               <Users className="w-8 h-8 text-blue-500 opacity-20" />
             </div>
@@ -96,7 +96,7 @@ export default function AdminUsersContent({ users }: { users: User[] }) {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide">Admins</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{users.filter(u => u.role === 'admin').length}</p>
+                <p className="text-2xl font-bold text-[var(--p-heading)] mt-1">{users.filter(u => u.role === 'admin').length}</p>
               </div>
               <Users className="w-8 h-8 text-violet-500 opacity-20" />
             </div>
@@ -106,7 +106,7 @@ export default function AdminUsersContent({ users }: { users: User[] }) {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs text-gray-500 font-semibold uppercase tracking-wide">Total Orders</p>
-                <p className="text-2xl font-bold text-gray-900 mt-1">{users.reduce((acc, u) => acc + u.ordersCount, 0)}</p>
+                <p className="text-2xl font-bold text-[var(--p-heading)] mt-1">{users.reduce((acc, u) => acc + u.ordersCount, 0)}</p>
               </div>
               <ShoppingBag className="w-8 h-8 text-green-500 opacity-20" />
             </div>
@@ -121,7 +121,7 @@ export default function AdminUsersContent({ users }: { users: User[] }) {
           emptyState={{
             title: 'No Users',
             description: 'No customers have registered yet',
-            icon: <Users className="w-12 h-12 text-gray-300" />,
+            icon: <Users className="w-12 h-12 text-[var(--p-structure-text)]" />,
           }}
         />
       </div>
