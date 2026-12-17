@@ -386,3 +386,25 @@ export async function renameCategory(oldCategory: string, newCategory: string, n
     throw error;
   }
 }
+
+/* ── Contact message triage (storefront /contact submissions) ─────────────── */
+
+export async function setContactMessageStatus(id: string, status: 'new' | 'read') {
+  await requireAdmin();
+
+  await prisma.contactMessage.update({
+    where: { id },
+    data: { status },
+  });
+
+  revalidatePath('/admin/messages');
+  return { success: true };
+}
+
+export async function deleteContactMessage(id: string) {
+  await requireAdmin();
+
+  await prisma.contactMessage.delete({ where: { id } });
+  revalidatePath('/admin/messages');
+  return { success: true };
+}

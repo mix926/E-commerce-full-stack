@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
 import { clearCart, getOrCreateCart } from './cart';
 import { decrementStock } from '@/lib/stock';
+import { notifyPaidOrder } from '@/lib/telegram';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 
@@ -79,6 +80,24 @@ export async function placeOrder(formData: FormData) {
   });
 
   await clearCart(session.userId);
+
+  // Notify the owner. COD orders are money-on-delivery, so flag them as
+  // such; every other method reaching this point is paid at placement.
+  const isCod = paymentMethod.toUpperCase().includes('COD');
+  await notifyPaidOrder({
+    orderId: order.id,
+    total: order.total,
+    items: cart.items.map((item) => ({
+      name: item.product.name,
+      quantity: item.quantity,
+      price: item.product.price,
+    })),
+    buyerName: session.name,
+    buyerEmail: session.email,
+    method: paymentMethod,
+    cod: isCod,
+  });
+
   revalidatePath('/orders');
   revalidatePath('/cart');
 

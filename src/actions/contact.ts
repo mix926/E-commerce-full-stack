@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { getSession } from '@/lib/session';
+import { notifyNewContactMessage } from '@/lib/telegram';
 
 export interface ContactSubmitResult {
   success: boolean;
@@ -45,6 +46,16 @@ export async function submitContactMessage(formData: FormData): Promise<ContactS
         subject,
         message,
       },
+    });
+
+    // Best-effort Telegram ping for the shop owner; the row is already
+    // saved, so a Telegram outage must not fail the user's submission.
+    await notifyNewContactMessage({
+      name,
+      email,
+      subject,
+      message,
+      signedIn: Boolean(session),
     });
 
     return { success: true };

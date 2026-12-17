@@ -179,9 +179,9 @@ export default function MobileNav({ cartCount, user, categories, categoryTransla
                 className="flex items-center justify-between w-full py-2 px-2.5 rounded-lg hover:bg-gray-50 transition-colors touch-target">
                 <span className="flex items-center gap-2">
                   {isDark
-                    ? <Sun className="w-4 h-4 text-[var(--p-accent)] shrink-0" />
-                    : <Moon className="w-4 h-4 text-[var(--p-link)] shrink-0" />}
-                  <span>{isDark ? 'Light Mode' : 'Dark Mode'}</span>
+                    ? <Moon className="w-4 h-4 text-[var(--p-accent)] shrink-0" />
+                    : <Sun className="w-4 h-4 text-[var(--p-link)] shrink-0" />}
+                  <span>{isDark ? 'Dark Mode' : 'Light Mode'}</span>
                 </span>
                 <span className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${isDark ? 'bg-[var(--p-accent)]' : 'bg-[var(--p-toggle-track)]'}`}>
                   <span className={`inline-block h-4 w-4 transform rounded-full bg-[var(--p-structure-text)] shadow transition-transform duration-200 ${isDark ? 'translate-x-4' : 'translate-x-0'}`} />

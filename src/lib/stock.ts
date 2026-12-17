@@ -1,18 +1,20 @@
 /**
  * Atomic stock decrement utility.
  *
- * Uses a Prisma interactive transaction with a raw SQL
- * `SELECT ... FOR UPDATE` row lock so that two concurrent
- * requests for the last unit cannot both succeed.
+ * Uses a Prisma interactive transaction with conditional updates
+ * (`UPDATE ... WHERE stock >= quantity`) so that two concurrent requests
+ * for the last unit cannot both succeed: the database compares-and-decrements
+ * in one statement, and a row whose stock is too low matches zero rows.
  *
  * Flow per item:
- *   1. Lock the product row (FOR UPDATE — blocks other transactions)
- *   2. Read current stock
- *   3. If stock < requested quantity → throw, transaction rolls back
- *   4. Decrement stock
+ *   1. Conditionally decrement: UPDATE Product SET stock = stock - qty
+ *      WHERE id = ? AND stock >= qty  (atomic, race-free)
+ *   2. If zero rows matched → product is missing or stock is
+ *     insufficient → throw, transaction rolls back everything
  *
- * The MySQL CHECK constraint (stock >= 0) is a final safety net at
- * the DB level in case this logic is ever bypassed.
+ * No raw SQL is used: Prisma quotes table/column identifiers correctly
+ * ("Product"), which matters on Postgres where unquoted identifiers fold
+ * to lowercase.
  */
 
 import { prisma } from '@/lib/prisma';
@@ -25,45 +27,42 @@ export interface StockItem {
 
 /**
  * Atomically decrement stock for multiple items inside a single
- * serialisable transaction. Throws if any item has insufficient stock.
+ * transaction. Throws if any item has insufficient stock.
  *
  * Usage:
  *   await decrementStock([{ productId, quantity, name }])
- *
- * Call this inside the same Prisma transaction you use to create
- * the order, or call it on its own — it manages its own transaction.
  */
 export async function decrementStock(items: StockItem[]): Promise<void> {
   await prisma.$transaction(async (tx) => {
     for (const item of items) {
-      // Lock the row for this product so no other transaction can
-      // read/write it until we commit.
-      const rows = await tx.$queryRaw<{ stock: number }[]>`
-        SELECT stock FROM Product
-        WHERE id = ${item.productId}
-        FOR UPDATE
-      `;
+      const result = await tx.product.updateMany({
+        where: {
+          id: item.productId,
+          stock: { gte: item.quantity },
+        },
+        data: {
+          stock: { decrement: item.quantity },
+        },
+      });
 
-      if (!rows.length) {
-        throw new Error(`Product not found: ${item.productId}`);
-      }
+      if (result.count === 0) {
+        const product = await tx.product.findUnique({
+          where: { id: item.productId },
+          select: { stock: true },
+        });
 
-      const currentStock = rows[0].stock;
+        if (!product) {
+          throw new Error(`Product not found: ${item.productId}`);
+        }
 
-      if (currentStock < item.quantity) {
         const label = item.name ? `"${item.name}"` : item.productId;
         throw new Error(
-          currentStock === 0
+          product.stock === 0
             ? `${label} is out of stock.`
-            : `Only ${currentStock} left in stock for ${label} (you requested ${item.quantity}).`
+            : `Only ${product.stock} left in stock for ${label} (you requested ${item.quantity}).`
         );
       }
-
-      await tx.$executeRaw`
-        UPDATE Product
-        SET stock = stock - ${item.quantity}
-        WHERE id = ${item.productId}
-      `;
     }
   });
 }
+

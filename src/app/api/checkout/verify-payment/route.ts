@@ -13,6 +13,7 @@ import { prisma } from '@/lib/prisma';
 import { clearCart } from '@/actions/cart';
 import { checkTransaction } from '@/lib/payway';
 import { decrementStock } from '@/lib/stock';
+import { notifyPaidOrder } from '@/lib/telegram';
 
 export const dynamic = 'force-dynamic';
 
@@ -117,5 +118,23 @@ async function processPayment(tran_id: string) {
     );
 
     await clearCart(order.userId);
+
+    // Best-effort owner notification; DB updates are already committed.
+    const buyer = await prisma.user.findUnique({
+      where: { id: order.userId },
+      select: { name: true, email: true },
+    });
+    await notifyPaidOrder({
+      orderId: order.id,
+      total: order.total,
+      items: orderItems.map((i) => ({
+        name: i.product.name,
+        quantity: i.quantity,
+        price: i.price,
+      })),
+      buyerName: buyer?.name ?? null,
+      buyerEmail: buyer?.email ?? '',
+      method: 'ABA PayWay',
+    });
   }
 }

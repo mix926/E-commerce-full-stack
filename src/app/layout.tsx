@@ -13,7 +13,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'E-Shop — Premium Online Shopping',
+  title: 'E-Shop',
   description: 'Shop the latest electronics, accessories, apparel, home goods, and more with fast and secure shipping.',
 };
 

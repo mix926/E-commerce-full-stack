@@ -91,8 +91,8 @@ export default function UserMenu({ name, email, role }: UserMenuProps) {
               className="flex items-center justify-between w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
             >
               <span className="flex items-center gap-2">
-                {isDark ? <Sun className="w-4 h-4 text-[var(--p-accent)]" /> : <Moon className="w-4 h-4 text-[var(--p-link)]" />}
-                {isDark ? 'Light Mode' : 'Dark Mode'}
+                {isDark ? <Moon className="w-4 h-4 text-[var(--p-accent)]" /> : <Sun className="w-4 h-4 text-[var(--p-link)]" />}
+                {isDark ? 'Dark Mode' : 'Light Mode'}
               </span>
               {/* Visual toggle pill */}
               <span className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ${isDark ? 'bg-[var(--p-accent)]' : 'bg-[var(--p-toggle-track)]'}`}>

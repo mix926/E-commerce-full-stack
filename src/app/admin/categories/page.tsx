@@ -12,49 +12,34 @@ export default async function AdminCategoriesPage() {
     redirect('/signin');
   }
 
-  try {
-    // Get all categories with product counts
-    const categories = await prisma.product.findMany({
+  // Every distinct category with its product count and Khmer translation.
+  // Kept outside try/catch: failures propagate to the framework error
+  // boundary instead of rendering UI from a catch block.
+  const [categories, counts, translations] = await Promise.all([
+    prisma.product.findMany({
       select: { category: true },
       distinct: ['category'],
       orderBy: { category: 'asc' },
-    });
-
-    // Get all counts in one query
-    const counts = await prisma.product.groupBy({
-      by: ['category'],
-      _count: true,
-    });
-
-    const countMap = new Map(counts.map((c) => [c.category, c._count]));
-
-    // Get all Khmer translations for categories
-    const translations = await prisma.categoryTranslation.findMany({
+    }),
+    prisma.product.groupBy({ by: ['category'], _count: true }),
+    prisma.categoryTranslation.findMany({
       where: { lang: 'km' },
       select: { categoryName: true, translation: true },
-    });
-    const translationMap = new Map(translations.map((t) => [t.categoryName, t.translation]));
+    }),
+  ]);
 
-    const categoriesWithCounts = categories.map((c) => ({
-      name: c.category,
-      productCount: countMap.get(c.category) || 0,
-      nameKm: translationMap.get(c.category) || '',
-    }));
+  const countMap = new Map(counts.map((c) => [c.category, c._count]));
+  const translationMap = new Map(translations.map((t) => [t.categoryName, t.translation]));
 
-    return (
-      <div className="bg-gradient-to-b from-slate-50 to-white">
-        <AdminCategoriesContent categories={categoriesWithCounts} />
-      </div>
-    );
-  } catch (error) {
-    console.error('Failed to load categories:', error);
-    return (
-      <div className="bg-gradient-to-b from-slate-50 to-white p-4 sm:p-6 lg:p-8">
-        <div className="max-w-2xl mx-auto bg-red-50 border-2 border-red-200 rounded-2xl p-6">
-          <h1 className="text-2xl font-bold text-red-900 mb-2">Error Loading Categories</h1>
-          <p className="text-red-700">Failed to load categories. Please try again later.</p>
-        </div>
-      </div>
-    );
-  }
+  const categoriesWithCounts = categories.map((c) => ({
+    name: c.category,
+    productCount: countMap.get(c.category) || 0,
+    nameKm: translationMap.get(c.category) || '',
+  }));
+
+  return (
+    <div className="bg-gradient-to-b from-slate-50 to-white">
+      <AdminCategoriesContent categories={categoriesWithCounts} />
+    </div>
+  );
 }

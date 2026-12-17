@@ -14,6 +14,7 @@ import { getSession } from '@/lib/session';
 import { clearCart } from '@/actions/cart';
 import { checkTransactionByMD5 } from '@/lib/bakong';
 import { decrementStock } from '@/lib/stock';
+import { notifyPaidOrder } from '@/lib/telegram';
 
 export const dynamic = 'force-dynamic';
 
@@ -83,6 +84,25 @@ export async function GET(req: NextRequest) {
       });
 
       await clearCart(order.userId);
+
+      // Best-effort owner notification; the DB is already updated, so a
+      // Telegram outage must not fail the poll response.
+      const buyer = await prisma.user.findUnique({
+        where: { id: order.userId },
+        select: { name: true, email: true },
+      });
+      await notifyPaidOrder({
+        orderId: order.id,
+        total: order.total,
+        items: orderItems.map((i) => ({
+          name: i.product.name,
+          quantity: i.quantity,
+          price: i.price,
+        })),
+        buyerName: buyer?.name ?? null,
+        buyerEmail: buyer?.email ?? '',
+        method: 'Bakong KHQR',
+      });
 
       return NextResponse.json({
         status: 'paid',
