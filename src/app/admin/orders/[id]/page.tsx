@@ -29,7 +29,7 @@ export default async function AdminOrderDetailPage({
   const method =
     order.paymentMethod ?? order.address.match(/Method:\s*([^)]+)\)/)?.[1]?.trim() ?? null;
   const isCod = /cod|cash on delivery/i.test(`${order.paymentMethod ?? ''} ${order.address}`);
-  const paymentStatus =
+  const paymentStatus: 'paid' | 'unpaid' | 'failed' | 'cod' =
     order.status === 'pending'
       ? 'unpaid'
       : order.status === 'cancelled'
