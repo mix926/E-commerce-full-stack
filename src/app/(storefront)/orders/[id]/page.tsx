@@ -15,11 +15,22 @@ export default async function OrderDetailPage({ params }: OrderDetailPageProps) 
   const order = await getOrderById(id);
   if (!order) notFound();
 
+  const isCod = /cod|cash on delivery/i.test(`${order.paymentMethod ?? ''} ${order.address}`);
+  const paymentStatus =
+    order.status === 'pending'
+      ? 'unpaid'
+      : order.status === 'cancelled'
+        ? 'failed'
+        : isCod
+          ? 'cod'
+          : 'paid';
+
   const mapped = {
     id: order.id,
     status: order.status,
     total: order.total,
     address: order.address,
+    paymentStatus,
     createdAt: order.createdAt.toISOString(),
     items: order.items.map((i) => ({
       id: i.id,

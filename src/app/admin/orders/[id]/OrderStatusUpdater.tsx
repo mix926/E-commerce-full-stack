@@ -15,11 +15,19 @@ export default function OrderStatusUpdater({
 }) {
   const { t } = useLanguage();
   const [status, setStatus] = useState(currentStatus);
+  const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function handleSave() {
     startTransition(async () => {
-      await updateOrderStatus(orderId, status);
+      try {
+        await updateOrderStatus(orderId, status);
+        setSaved(true);
+        setTimeout(() => setSaved(false), 2000);
+      } catch {
+        // Keep the current selection; the action surfaced the error server-side.
+        setStatus(currentStatus);
+      }
     });
   }
 
@@ -43,6 +51,9 @@ export default function OrderStatusUpdater({
       >
         {isPending ? t('admin.saving') : t('admin.save')}
       </button>
+      {saved && !isPending && (
+        <span className="text-xs font-semibold text-green-600">{t('admin.saved')}</span>
+      )}
     </div>
   );
 }

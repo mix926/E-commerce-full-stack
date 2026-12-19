@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode } from 'react';
+import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
 interface AdminHeaderProps {
@@ -20,9 +21,13 @@ export default function AdminHeader({ title, subtitle, breadcrumbs, actions }: A
             {breadcrumbs.map((crumb, idx) => (
               <div key={idx} className="flex items-center gap-1">
                 {idx > 0 && <ChevronRight className="w-4 h-4 text-gray-400" />}
-                <span className={`text-xs font-medium ${crumb.href ? 'text-blue-600 hover:text-blue-700' : 'text-gray-600'}`}>
-                  {crumb.label}
-                </span>
+                {crumb.href ? (
+                  <Link href={crumb.href} className="text-xs font-medium text-blue-600 hover:text-blue-700">
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <span className="text-xs font-medium text-gray-600">{crumb.label}</span>
+                )}
               </div>
             ))}
           </div>

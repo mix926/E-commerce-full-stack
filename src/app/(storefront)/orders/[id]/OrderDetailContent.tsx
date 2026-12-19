@@ -1,7 +1,8 @@
 'use client';
 
+import { ReactNode } from 'react';
 import Link from 'next/link';
-import { Package, MapPin, CheckCircle, Truck, Calendar, ShoppingBag, ArrowLeft } from 'lucide-react';
+import { Package, MapPin, CheckCircle, Truck, Calendar, ShoppingBag, ArrowLeft, CreditCard, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import OrderActions from './OrderActions';
 
@@ -12,11 +13,14 @@ interface OrderItemView {
   product: { id: string; name: string; image: string };
 }
 
+type PaymentStatus = 'paid' | 'unpaid' | 'failed' | 'cod';
+
 interface OrderDetailView {
   id: string;
   status: string;
   total: number;
   address: string;
+  paymentStatus: PaymentStatus;
   createdAt: string;
   items: OrderItemView[];
 }
@@ -35,6 +39,13 @@ const STATUS_STYLES: Record<string, string> = {
   shipped: 'bg-indigo-100 text-indigo-800 border-indigo-200',
   delivered: 'bg-green-100 text-green-800 border-green-200',
   cancelled: 'bg-red-100 text-red-800 border-red-200',
+};
+
+const PAYMENT_BADGES: Record<PaymentStatus, { className: string; label: string; icon: ReactNode }> = {
+  paid: { className: 'bg-green-50 text-green-700 border-green-200', label: 'Paid', icon: <CheckCircle2 className="w-3.5 h-3.5" /> },
+  unpaid: { className: 'bg-yellow-50 text-yellow-700 border-yellow-200', label: 'Awaiting Payment', icon: <Clock className="w-3.5 h-3.5" /> },
+  failed: { className: 'bg-red-50 text-red-700 border-red-200', label: 'Payment Failed', icon: <XCircle className="w-3.5 h-3.5" /> },
+  cod: { className: 'bg-blue-50 text-blue-700 border-blue-200', label: 'Cash on Delivery', icon: <Truck className="w-3.5 h-3.5" /> },
 };
 
 export default function OrderDetailContent({ order, customerName, customerEmail }: OrderDetailContentProps) {
@@ -104,6 +115,13 @@ export default function OrderDetailContent({ order, customerName, customerEmail 
             }`}
           >
             {t('status.' + order.status)}
+          </span>
+
+          <span
+            className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${PAYMENT_BADGES[order.paymentStatus].className}`}
+          >
+            <CreditCard className="w-3.5 h-3.5" />
+            {PAYMENT_BADGES[order.paymentStatus].label}
           </span>
         </div>
 
