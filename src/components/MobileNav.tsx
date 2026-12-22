@@ -11,7 +11,6 @@ import { useWishlist } from '@/context/WishlistContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { logoutUser } from '@/actions/auth';
 import { useTheme } from '@/context/ThemeContext';
-import LanguageSwitcher from './LanguageSwitcher';
 
 interface MobileNavProps {
   cartCount: number;
@@ -27,7 +26,7 @@ export default function MobileNav({ cartCount, user, categories, categoryTransla
   const isClient = useSyncExternalStore(subscribe, () => true, () => false);
   const { wishlistCount } = useWishlist();
   const { isDark, toggleTheme } = useTheme();
-  const { t, lang } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
 
   function getCategoryLabel(cat: string): string {
     if (lang === 'km') {
@@ -189,11 +188,25 @@ export default function MobileNav({ cartCount, user, categories, categoryTransla
               </button>
 
               {/* Language */}
-              <div className="flex items-center justify-between py-2 px-2.5 rounded-lg hover:bg-gray-50 transition-colors touch-target">
-                <span className="flex items-center gap-2 text-gray-600">
+              <div className="py-2 px-2.5 rounded-lg hover:bg-gray-50 transition-colors">
+                <span className="flex items-center gap-2 text-gray-600 mb-2">
                   <Globe className="w-4 h-4 text-gray-400 shrink-0" /><span>Language</span>
                 </span>
-                <LanguageSwitcher />
+                <div className="flex gap-2 ml-6">
+                  {(['en', 'km'] as const).map((code) => (
+                    <button
+                      key={code}
+                      onClick={() => { setLang(code); close(); }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors touch-target ${
+                        lang === code
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-white text-gray-600 border-gray-200 hover:border-blue-400 hover:text-blue-600'
+                      }`}
+                    >
+                      {code === 'en' ? 'EN' : 'ខ្មែរ'}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {user && (

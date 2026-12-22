@@ -54,7 +54,8 @@ export default function LanguageSwitcher() {
 
       {isOpen && (
         <div
-          className="absolute right-0 top-full mt-1 min-w-[140px] bg-white rounded-xl shadow-lg border border-gray-200 py-1 z-[60] animate-in fade-in slide-in-from-top-1 duration-150"
+          className="absolute top-full mt-1 w-44 bg-white rounded-xl shadow-lg border border-gray-200 py-1 z-[60] animate-in fade-in slide-in-from-top-1 duration-150"
+          style={{ right: 0, maxWidth: 'calc(100vw - 1rem)' }}
           role="listbox"
         >
           {LANGUAGES.map((l) => (

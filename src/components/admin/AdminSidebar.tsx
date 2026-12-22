@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Menu, X } from 'lucide-react';
+import { ShoppingBag, Menu, X, Globe } from 'lucide-react';
 import AdminSidebarNav from '@/app/admin/AdminSidebarNav';
-import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function AdminSidebar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { lang, setLang } = useLanguage();
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
@@ -44,8 +45,24 @@ export default function AdminSidebar() {
 
       {/* Language Switcher */}
       <div className="p-4 border-t border-gray-800 shrink-0">
-        <p className="text-[10px] text-gray-500 uppercase tracking-widest mb-3 font-semibold">Language</p>
-        <LanguageSwitcher />
+        <p className="text-[10px] text-gray-500 uppercase tracking-widest mb-3 font-semibold flex items-center gap-1.5">
+          <Globe className="w-3 h-3" /> Language
+        </p>
+        <div className="flex gap-2">
+          {(['en', 'km'] as const).map((code) => (
+            <button
+              key={code}
+              onClick={() => setLang(code)}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold border transition-colors ${
+                lang === code
+                  ? 'bg-white text-gray-900 border-white'
+                  : 'bg-transparent text-gray-400 border-gray-600 hover:border-gray-400 hover:text-gray-200'
+              }`}
+            >
+              {code === 'en' ? 'EN' : 'ខ្មែរ'}
+            </button>
+          ))}
+        </div>
       </div>
     </>
   );
